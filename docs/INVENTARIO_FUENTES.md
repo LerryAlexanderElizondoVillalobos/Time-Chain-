@@ -99,3 +99,35 @@ Documentación accesible, método probado desde el entorno real, interpretación
 Se añadió una prueba manual en `.github/workflows/source-connectivity.yml`, ejecutable desde la pestaña Actions mediante **Time source connectivity test → Run workflow**. El script `scripts/check_time_sources.py` consulta por NTP los endpoints públicos de NIST, NPL, PTB y NTP Pool desde el runner de GitHub Actions. Registra resolución DNS, respuesta UDP/123, validación básica del paquete NTP, estrato, timestamp transmitido y RTT.
 
 **Importante:** el workflow se creó, pero aún no se ha ejecutado. Por tanto, la conectividad desde GitHub Actions sigue **sin verificar** hasta que exista una ejecución y se revisen sus resultados. La prueba no consulta todavía timeanddate, NIST Authenticated NTP, USNO ni GNSS: requieren credenciales, un endpoint de distribución de tiempo validado o hardware/proveedor específico. 
+
+
+## 12. Fuentes públicas gratuitas adicionales incorporadas
+
+Se amplía el conjunto de candidatos NTP sin credenciales:
+
+| Operador | Endpoint(s) | Costo | Particularidad |
+|---|---|---|---|
+| Cloudflare | `time.cloudflare.com` | Gratuito | NTP público; también ofrece NTS y declara no aplicar leap smear. |
+| Google | `time.google.com`, `time1.google.com` a `time4.google.com` | Gratuito | Usa leap smear; no mezclar sin etiquetar con fuentes no-smear. |
+| Meta | `time.facebook.com`, `time1.facebook.com` a `time5.facebook.com` | Gratuito | Servicio público; documentación describe leap smear de aproximadamente 18 horas. |
+
+Documentación oficial:
+- Cloudflare NTP: https://developers.cloudflare.com/time-services/ntp/
+- Cloudflare uso: https://developers.cloudflare.com/time-services/ntp/usage/
+- Google Public NTP: https://developers.google.com/time/
+- Google FAQ y política de leap smear: https://developers.google.com/time/faq
+- Meta Public NTP: https://engineering.fb.com/2020/03/18/production-engineering/ntp-service/
+
+## 13. Política de gratuidad y disponibilidad
+
+- Las fuentes NTP públicas anteriores no requieren API key para consultas NTP estándar.
+- "Gratuito" no significa SLA, disponibilidad garantizada ni permiso para sondeo excesivo.
+- El verificador consulta endpoints a ritmo conservador y registra errores; no debe ejecutarse en bucles rápidos.
+- Los servidores del mismo operador se cuentan como infraestructura redundante, no como autoridades temporales independientes.
+- Google y Meta aplican leap smear; se conserva esta etiqueta en cada observación.
+- Los candidatos permanecen deshabilitados en el registro hasta que el workflow de prueba demuestre conectividad y se aprueben individualmente.
+- No se agregan APIs que dependan de claves, planes comerciales o endpoints sin documentación verificable como si fueran fuentes gratuitas abiertas.
+
+## 14. Alcance real de GitHub Actions
+
+El workflow usa un runner GitHub-hosted Ubuntu. GitHub documenta los runners como VMs efímeras y requiere conectividad a redes externas para las operaciones que se configuren; eso no constituye una garantía general de salida UDP/123 hacia todos los proveedores. La única confirmación válida es el resultado de la ejecución del workflow desde este repositorio.
