@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "docs/**"
+      - "chain time/blocks/**"
       - ".github/workflows/deploy-explorer.yml"
   workflow_dispatch:
 permissions:
