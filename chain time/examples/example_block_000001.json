@@ -1,0 +1,101 @@
+{
+  "chain": {
+    "chain_id": "TIME_CHAIN",
+    "protocol_version": "0.1.0",
+    "schema_version": "1.0.0"
+  },
+  "block": {
+    "block_id": "EXAMPLE_NOT_COMMITTED_000001",
+    "sequence": 1,
+    "cycle_id": "2026-12-30T05:10:00Z",
+    "scheduled_at_utc": "2026-12-30T05:10:00Z"
+  },
+  "collection": {
+    "started_at_utc": "2026-12-30T05:10:06Z",
+    "finished_at_utc": "2026-12-30T05:10:06Z",
+    "created_at_utc": "2026-12-30T05:10:06Z",
+    "scheduled_interval_seconds": 300,
+    "duration_ms": null,
+    "execution_environment": "ChatGPT time utility; not a GitHub Actions runner",
+    "clock_reference": "2026-12-29T23:10:06-06:00 converted to UTC"
+  },
+  "time_sources": [
+    {
+      "source_id": "CHATGPT_RUNTIME_CLOCK",
+      "source_name": "Reloj de contexto de ejecución de ChatGPT",
+      "operator": "OpenAI platform runtime",
+      "category": "execution_context_clock",
+      "protocol": "platform_time_utility",
+      "endpoint": null,
+      "status": "success",
+      "queried_at_utc": "2026-12-30T05:10:06Z",
+      "source_timestamp_utc": "2026-12-30T05:10:06Z",
+      "time_scale": "UTC timestamp supplied by the runtime utility",
+      "round_trip_ms": null,
+      "offset_ms": null,
+      "stratum": null,
+      "leap_indicator": null,
+      "smear_policy": "unknown/not applicable to this interface",
+      "raw_response_sha256": null,
+      "eligible_for_consensus": false,
+      "error_code": null,
+      "error_message": "Dato de contexto temporal real de esta sesión; no es una consulta NTP externa ni una fuente independiente validada para el consenso de Time Chain."
+    },
+    {
+      "source_id": "NIST_ITS_NTP",
+      "source_name": "NIST Internet Time Service",
+      "operator": "National Institute of Standards and Technology",
+      "category": "national_metrology_institute",
+      "protocol": "NTP",
+      "endpoint": "time.nist.gov:123/UDP",
+      "status": "not_queried",
+      "queried_at_utc": null,
+      "source_timestamp_utc": null,
+      "time_scale": "NIST realization of UTC; exact response metadata not obtained",
+      "round_trip_ms": null,
+      "offset_ms": null,
+      "stratum": null,
+      "leap_indicator": null,
+      "smear_policy": "not determined in this example",
+      "raw_response_sha256": null,
+      "eligible_for_consensus": false,
+      "error_code": "NOT_QUERIED",
+      "error_message": "No se ejecutó una consulta NTP desde este entorno; pendiente de prueba desde GitHub Actions."
+    },
+    {
+      "source_id": "CLOUDFLARE_NTP",
+      "source_name": "Cloudflare Public NTP",
+      "operator": "Cloudflare",
+      "category": "public_ntp",
+      "protocol": "NTP",
+      "endpoint": "time.cloudflare.com:123/UDP",
+      "status": "not_queried",
+      "queried_at_utc": null,
+      "source_timestamp_utc": null,
+      "time_scale": "No verificada mediante respuesta en esta captura",
+      "round_trip_ms": null,
+      "offset_ms": null,
+      "stratum": null,
+      "leap_indicator": null,
+      "smear_policy": "Cloudflare documents no leap smear; not measured in this example",
+      "raw_response_sha256": null,
+      "eligible_for_consensus": false,
+      "error_code": "NOT_QUERIED",
+      "error_message": "No se ejecutó una consulta NTP desde este entorno; pendiente de prueba desde GitHub Actions."
+    }
+  ],
+  "collection_status": "partial",
+  "validation": {
+    "schema_valid": null,
+    "sources_expected": 2,
+    "sources_queried": 0,
+    "sources_successful": 0,
+    "validation_timestamp_utc": null
+  },
+  "chain_integrity": {
+    "previous_hash": null,
+    "hash_algorithm": "SHA-256",
+    "canonicalization": "RFC 8785 (JCS)",
+    "block_hash": null
+  }
+}
