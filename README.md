@@ -241,3 +241,10 @@ La prioridad de Time Chain es conservar información temporal trazable y verific
 El formato único de los bloques está definido en [`chain time/block_template.json`](chain%20time/block_template.json). Un ejemplo poblado, con la procedencia y los datos no consultados claramente identificados, está disponible en [`chain time/examples/example_block_000001.json`](chain%20time/examples/example_block_000001.json). La especificación y las reglas de uso se documentan en [`docs/FORMATO_BLOQUES_Y_GENESIS.md`](docs/FORMATO_BLOQUES_Y_GENESIS.md).
 
 El ejemplo no es un bloque confirmado ni demuestra conectividad NTP desde GitHub Actions. Los servidores externos que no se consultaron aparecen con estado `not_queried`; los hashes quedan pendientes hasta que exista un generador probado.
+
+
+## Validación y generación inicial de bloques
+
+El contrato de datos se encuentra en [`schemas/block_schema.json`](schemas/block_schema.json). El generador de un bloque está en [`block_engine/generate_block.py`](block_engine/generate_block.py), con dependencias fijadas en [`requirements.txt`](requirements.txt). Para una ejecución manual controlada se añadió [`build-one-block.yml`](.github/workflows/build-one-block.yml).
+
+El generador solo consulta fuentes NTP aprobadas con `enabled: true`; si ninguna está habilitada, se detiene para evitar bloques vacíos. La generación automática cada cinco minutos aún no está activada.
