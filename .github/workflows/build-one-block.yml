@@ -1,8 +1,8 @@
 name: Build one Time Chain block
 
 on:
-  # Bootstrap the automation immediately when its implementation changes.
   push:
+    branches: [main]
     paths:
       - ".github/workflows/build-one-block.yml"
       - "block_engine/**"
@@ -10,8 +10,8 @@ on:
       - "chain time/block_template.json"
       - "chain time/blocks/.gitkeep"
       - "schemas/block_schema.json"
-      - "requirements.txt"\n      - "monitoring/schedule_status.py"
-  # Thereafter, create one new block on every five-minute schedule.
+      - "requirements.txt"
+      - "monitoring/schedule_status.py"
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
@@ -41,7 +41,7 @@ jobs:
       - name: Install pinned dependencies
         run: python -m pip install --disable-pip-version-check -r requirements.txt
 
-      - name: Generate block from every enabled time endpoint (retry transient failures)
+      - name: Generate block from enabled time endpoints (retry transient failures)
         shell: bash
         run: |
           for attempt in 1 2 3; do
@@ -57,7 +57,7 @@ jobs:
           echo "::error::Block generation failed after 3 attempts."
           exit 1
 
-      - name: Write schedule heartbeat and next nominal slot
+      - name: Write schedule heartbeat
         run: python monitoring/schedule_status.py
 
       - name: Commit new block and status
