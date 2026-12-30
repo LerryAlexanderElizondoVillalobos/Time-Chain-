@@ -234,3 +234,10 @@ La prioridad de Time Chain es conservar información temporal trazable y verific
 **Formato de registro:** JSON.  
 **Automatización prevista:** GitHub Actions.  
 **Integridad prevista:** SHA-256 y encadenamiento de hashes.
+
+
+## Machote oficial de bloques
+
+El formato único de los bloques está definido en [`chain time/block_template.json`](chain%20time/block_template.json). Un ejemplo poblado, con la procedencia y los datos no consultados claramente identificados, está disponible en [`chain time/examples/example_block_000001.json`](chain%20time/examples/example_block_000001.json). La especificación y las reglas de uso se documentan en [`docs/FORMATO_BLOQUES_Y_GENESIS.md`](docs/FORMATO_BLOQUES_Y_GENESIS.md).
+
+El ejemplo no es un bloque confirmado ni demuestra conectividad NTP desde GitHub Actions. Los servidores externos que no se consultaron aparecen con estado `not_queried`; los hashes quedan pendientes hasta que exista un generador probado.
