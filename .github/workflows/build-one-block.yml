@@ -13,7 +13,7 @@ on:
       - "requirements.txt"
       - "monitoring/schedule_status.py"
   schedule:
-    - cron: "2-59/5 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
       chain_handoff:
@@ -33,15 +33,14 @@ concurrency:
 jobs:
   build-block:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
-      - name: Check out repository
+      - name: Check out latest main
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
 
-      # Internal handoffs are only allowed after the five-minute interval.
-      # Scheduled and manual runs remain independent recovery entry points.
       - name: Enforce five-minute interval for internal handoffs
         id: handoff_guard
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.chain_handoff == 'true'
@@ -59,13 +58,13 @@ jobs:
               if (created) {
                 const ageSeconds = (Date.now() - Date.parse(created)) / 1000;
                 if (Number.isFinite(ageSeconds) && ageSeconds < 300) {
-                  core.info(`Latest block is only ${Math.round(ageSeconds)}s old; this early handoff is safely ignored.`);
+                  core.info('Latest block is only ' + Math.round(ageSeconds) + 's old; early handoff ignored.');
                   core.setOutput('should_build', 'false');
                   return;
                 }
               }
             } catch (error) {
-              core.warning(`Could not read prior chain status; allowing handoff generation: ${error.message}`);
+              core.warning('Could not read prior chain status; allowing generation: ' + error.message);
             }
             core.setOutput('should_build', 'true');
 
@@ -79,51 +78,67 @@ jobs:
         if: steps.handoff_guard.outputs.should_build != 'false'
         run: python -m pip install --disable-pip-version-check -r requirements.txt
 
-      - name: Generate block from enabled time endpoints (retry transient failures)
+      # Never rebase a block over a newer block: its previous_hash would be stale.
+      # On a non-fast-forward, discard the candidate and regenerate from latest main.
+      - name: Generate from latest chain head and publish with safe retries
         if: steps.handoff_guard.outputs.should_build != 'false'
         shell: bash
         run: |
-          for attempt in 1 2 3; do
-            echo "Block generation attempt ${attempt}/3"
-            if python block_engine/generate_block.py; then
-              exit 0
-            fi
-            if [ "${attempt}" -lt 3 ]; then
-              echo "::warning::Generation failed; retrying in 15 seconds."
-              sleep 15
-            fi
-          done
-          echo "::error::Block generation failed after 3 attempts."
-          exit 1
-
-      - name: Write schedule heartbeat
-        if: steps.handoff_guard.outputs.should_build != 'false'
-        run: python monitoring/schedule_status.py
-
-      - name: Commit new block and status
-        if: steps.handoff_guard.outputs.should_build != 'false'
-        run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "chain time/blocks" "chain time/chain_status.json"
-          if git diff --cached --quiet; then
-            echo "::error::The block generator did not create a new block file."
-            exit 1
-          fi
-          git commit -m "Add Time Chain block"
-          git push origin "HEAD:main"
 
-      # GitHub suppresses workflow runs caused only by a GITHUB_TOKEN push.
-      # Dispatch the explorer immediately, then wait until 5 minutes have
-      # elapsed since the committed block before dispatching its successor.
+          for attempt in 1 2 3; do
+            echo "Publish attempt ${attempt}/3: refreshing main."
+            git fetch --no-tags origin main
+            git reset --hard origin/main
+
+            if ! python block_engine/generate_block.py; then
+              echo "::warning::Generation failed on attempt ${attempt}/3."
+              if [ "${attempt}" -lt 3 ]; then sleep 15; continue; fi
+              exit 1
+            fi
+
+            candidate_id="$(python -c 'import json,pathlib; f=sorted(pathlib.Path("chain time/blocks").glob("*.json"))[-1]; print(json.loads(f.read_text())["block"]["block_id"])')"
+            python monitoring/schedule_status.py
+            git add "chain time/blocks" "chain time/chain_status.json"
+            if git diff --cached --quiet; then
+              echo "::error::The generator did not create a new block file."
+              exit 1
+            fi
+            git commit -m "Add Time Chain block"
+
+            if git push origin "HEAD:main"; then
+              echo "Block ${candidate_id} committed to main."
+              exit 0
+            fi
+
+            echo "::warning::Push rejected; checking remote chain head."
+            git fetch --no-tags origin main
+            remote_id="$(git show origin/main:"chain time/chain_status.json" | python -c 'import json,sys; print(json.load(sys.stdin).get("latest_block",{}).get("block_id",""))')"
+            if [ "${remote_id}" = "${candidate_id}" ]; then
+              echo "Candidate ${candidate_id} is already present on main."
+              git reset --hard origin/main
+              exit 0
+            fi
+
+            git reset --hard origin/main
+            if [ "${attempt}" -lt 3 ]; then
+              echo "::warning::Discarded stale candidate; regenerating from the new chain head."
+              sleep 5
+            fi
+          done
+
+          echo "::error::Could not publish a fresh block after three safe attempts."
+          exit 1
+
       - name: Dispatch explorer deployment and next block handoff
-        if: steps.handoff_guard.outputs.should_build != 'false'
+        if: success() && steps.handoff_guard.outputs.should_build != 'false'
         uses: actions/github-script@v7
         with:
           script: |
             const owner = context.repo.owner;
             const repo = context.repo.repo;
-
             await github.rest.actions.createWorkflowDispatch({
               owner, repo, workflow_id: 'deploy-explorer.yml', ref: 'main'
             });
@@ -135,18 +150,14 @@ jobs:
                 owner, repo, path: 'chain time/chain_status.json', ref: 'main'
               });
               const status = JSON.parse(Buffer.from(response.data.content, 'base64').toString('utf8'));
-              const created = status.latest_block?.created_at_utc;
-              const createdMs = Date.parse(created);
-              if (Number.isFinite(createdMs)) {
-                waitMs = Math.max(0, 302000 - (Date.now() - createdMs));
-              }
+              const createdMs = Date.parse(status.latest_block?.created_at_utc);
+              if (Number.isFinite(createdMs)) waitMs = Math.max(0, 302000 - (Date.now() - createdMs));
             } catch (error) {
-              core.warning(`Could not calculate the next handoff time; using a full five-minute safety wait: ${error.message}`);
+              core.warning('Could not calculate next handoff time; using a full five-minute wait: ' + error.message);
             }
 
-            core.info(`Waiting ${Math.ceil(waitMs / 1000)} seconds so the next block is not created before the five-minute interval.`);
+            core.info('Waiting ' + Math.ceil(waitMs / 1000) + ' seconds before next block.');
             await new Promise(resolve => setTimeout(resolve, waitMs));
-
             await github.rest.actions.createWorkflowDispatch({
               owner, repo, workflow_id: 'build-one-block.yml', ref: 'main',
               inputs: { chain_handoff: 'true' }
