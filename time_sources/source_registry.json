@@ -1,0 +1,153 @@
+{
+  "registry_version": "1.0.0",
+  "last_reviewed": "2026-12-29",
+  "policy": {
+    "default_enabled": false,
+    "only_approved_sources_may_be_queried": true,
+    "secrets_must_use_github_actions_secrets": true,
+    "record_source_and_query_timestamps_separately": true
+  },
+  "sources": [
+    {
+      "source_id": "NIST_ITS_NTP",
+      "name": "NIST Internet Time Service",
+      "operator": "National Institute of Standards and Technology",
+      "category": "national_metrology_institute",
+      "protocol": "NTP",
+      "transport": "UDP",
+      "port": 123,
+      "documentation": "https://www.nist.gov/pml/time-and-frequency-division/time-distribution/internet-time-service-its",
+      "time_scale": "NIST realization of UTC (verify exact service metadata)",
+      "independence": "partial",
+      "status": "candidate",
+      "enabled": false,
+      "approval_requirements": [
+        "Verify DNS and UDP/123 from GitHub Actions",
+        "Implement and test NTP parser",
+        "Record stratum, root delay/dispersion and measured offset where available"
+      ]
+    },
+    {
+      "source_id": "NPL_NTP",
+      "name": "NPL Network Time Protocol",
+      "operator": "National Physical Laboratory",
+      "category": "national_metrology_institute",
+      "protocol": "NTP",
+      "transport": "UDP",
+      "port": 123,
+      "documentation": "https://www.npl.co.uk/products-services/time-frequency/network-time-protocol",
+      "time_scale": "UTC(NPL)",
+      "independence": "partial",
+      "status": "candidate",
+      "enabled": false,
+      "approval_requirements": [
+        "Obtain official endpoint list from NPL user guide",
+        "Verify UDP/123 from GitHub Actions",
+        "Document common operator and UTC(NPL) reference across servers"
+      ]
+    },
+    {
+      "source_id": "NTP_POOL",
+      "name": "NTP Pool Project",
+      "operator": "Distributed volunteer and institutional server operators",
+      "category": "distributed_ntp_pool",
+      "protocol": "NTP",
+      "transport": "UDP",
+      "port": 123,
+      "documentation": "https://www.ntppool.org/en/",
+      "time_scale": "UTC via participating server implementations; per-server provenance varies",
+      "independence": "unknown",
+      "status": "candidate",
+      "enabled": false,
+      "approval_requirements": [
+        "Verify pool usage policy",
+        "Record selected server identity per response",
+        "Do not count pool endpoints as a single metrology authority"
+      ]
+    },
+    {
+      "source_id": "NIST_AUTH_NTP",
+      "name": "NIST Authenticated NTP",
+      "operator": "National Institute of Standards and Technology",
+      "category": "authenticated_time_service",
+      "protocol": "Authenticated NTP",
+      "documentation": "https://www.nist.gov/pml/time-and-frequency-division/time-services/nist-authenticated-ntp-service",
+      "independence": "partial",
+      "status": "candidate",
+      "enabled": false,
+      "approval_requirements": [
+        "Review eligibility and terms",
+        "Implement supported authentication",
+        "Store credentials only in GitHub Actions secrets"
+      ]
+    },
+    {
+      "source_id": "TIMEANDDATE_API",
+      "name": "timeanddate Time API",
+      "operator": "timeanddate.com",
+      "category": "https_time_api",
+      "protocol": "HTTPS",
+      "documentation": "https://dev.timeanddate.com/docs/time/",
+      "time_scale": "API response semantics must be verified",
+      "independence": "unknown",
+      "status": "candidate",
+      "enabled": false,
+      "requires_secrets": [
+        "TIMEANDDATE_ACCESS_KEY",
+        "TIMEANDDATE_SECRET_KEY"
+      ],
+      "approval_requirements": [
+        "Review pricing, quotas and terms",
+        "Verify API response source and timestamp semantics",
+        "Never commit API credentials"
+      ]
+    },
+    {
+      "source_id": "USNO_REFERENCE",
+      "name": "USNO Precise Time / public data API",
+      "operator": "United States Naval Observatory",
+      "category": "reference_institution",
+      "protocol": "API documentation; live time distribution endpoint not yet established",
+      "documentation": "https://aa.usno.navy.mil/data/api",
+      "time_scale": "UTC(USNO) reference context",
+      "independence": "unknown",
+      "status": "research_only",
+      "enabled": false,
+      "approval_requirements": [
+        "Identify an official current-time distribution endpoint before implementing a collector"
+      ]
+    },
+    {
+      "source_id": "PTB_RESEARCH",
+      "name": "Physikalisch-Technische Bundesanstalt",
+      "operator": "PTB",
+      "category": "national_metrology_institute",
+      "protocol": "not_verified",
+      "documentation": "https://www.ptb.de/",
+      "time_scale": "to be verified",
+      "independence": "unknown",
+      "status": "research_only",
+      "enabled": false,
+      "approval_requirements": [
+        "Identify official public time service and protocol",
+        "Verify access from GitHub Actions"
+      ]
+    },
+    {
+      "source_id": "GNSS_PROVIDER",
+      "name": "GNSS timing feed (GPS/Galileo/GLONASS/BeiDou)",
+      "operator": "depends_on_receiver_or_provider",
+      "category": "gnss",
+      "protocol": "receiver_or_provider_specific",
+      "time_scale": "GNSS-specific; conversion to UTC must be documented",
+      "independence": "unknown",
+      "status": "research_only",
+      "enabled": false,
+      "approval_requirements": [
+        "Identify actual hardware or provider",
+        "Capture constellation, receiver metadata and integrity flags",
+        "Document leap-second and UTC conversion handling"
+      ]
+    }
+  ]
+}
