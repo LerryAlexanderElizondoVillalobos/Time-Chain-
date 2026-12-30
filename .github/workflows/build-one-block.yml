@@ -10,7 +10,7 @@ on:
       - "chain time/block_template.json"
       - "chain time/blocks/.gitkeep"
       - "schemas/block_schema.json"
-      - "requirements.txt"
+      - "requirements.txt"\n      - "monitoring/schedule_status.py"
   # Thereafter, create one new block on every five-minute schedule.
   schedule:
     - cron: "*/5 * * * *"
