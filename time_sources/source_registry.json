@@ -1,6 +1,6 @@
 {
   "registry_version": "1.1.0",
-  "last_reviewed": "2026-12-29",
+  "last_reviewed": "2026-12-30",
   "policy": {
     "default_enabled": false,
     "only_approved_sources_may_be_queried": true,
@@ -19,8 +19,8 @@
       "documentation": "https://www.nist.gov/pml/time-and-frequency-division/time-distribution/internet-time-service-its",
       "time_scale": "NIST realization of UTC (verify exact service metadata)",
       "independence": "partial",
-      "status": "candidate",
-      "enabled": false,
+      "status": "enabled_for_collection",
+      "enabled": true,
       "approval_requirements": [
         "Verify DNS and UDP/123 from GitHub Actions",
         "Implement and test NTP parser",
@@ -42,8 +42,8 @@
       "documentation": "https://www.npl.co.uk/products-services/time-frequency/network-time-protocol",
       "time_scale": "UTC(NPL)",
       "independence": "partial",
-      "status": "candidate",
-      "enabled": false,
+      "status": "enabled_for_collection",
+      "enabled": true,
       "approval_requirements": [
         "Obtain official endpoint list from NPL user guide",
         "Verify UDP/123 from GitHub Actions",
@@ -69,8 +69,8 @@
       "documentation": "https://www.ntppool.org/en/",
       "time_scale": "UTC via participating server implementations; per-server provenance varies",
       "independence": "unknown",
-      "status": "candidate",
-      "enabled": false,
+      "status": "enabled_for_collection",
+      "enabled": true,
       "approval_requirements": [
         "Verify pool usage policy",
         "Record selected server identity per response",
@@ -145,8 +145,8 @@
       "documentation": "https://www.ptb.de/",
       "time_scale": "to be verified",
       "independence": "unknown",
-      "status": "candidate",
-      "enabled": false,
+      "status": "enabled_for_collection",
+      "enabled": true,
       "approval_requirements": [
         "Verify DNS and UDP/123 from GitHub Actions",
         "Validate response parsing and UTC(PTB) provenance",
@@ -190,8 +190,8 @@
       "time_scale": "Provider service; document as UTC realization only as provider specifies",
       "leap_policy": "No leap smear",
       "independence": "partial",
-      "status": "candidate",
-      "enabled": false,
+      "status": "enabled_for_collection",
+      "enabled": true,
       "cost": "free",
       "approval_requirements": [
         "Verify DNS and UDP/123 from GitHub Actions",
@@ -218,8 +218,8 @@
       "time_scale": "Google public time service based on atomic clocks",
       "leap_policy": "Leap smear; do not combine raw samples with non-smear sources without normalization",
       "independence": "partial",
-      "status": "candidate",
-      "enabled": false,
+      "status": "enabled_for_collection",
+      "enabled": true,
       "cost": "free",
       "approval_requirements": [
         "Verify DNS and UDP/123 from GitHub Actions",
@@ -247,8 +247,8 @@
       "time_scale": "Meta public time service",
       "leap_policy": "Leap smear documented at approximately 18 hours",
       "independence": "partial",
-      "status": "candidate",
-      "enabled": false,
+      "status": "enabled_for_collection",
+      "enabled": true,
       "cost": "free",
       "approval_requirements": [
         "Verify DNS and UDP/123 from GitHub Actions",
