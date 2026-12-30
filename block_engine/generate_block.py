@@ -135,7 +135,7 @@ def main():
     block["block"]["sequence"] = sequence
     block["block"]["cycle_id"] = iso(started)
     block["block"]["block_id"] = f"TC-{sequence:012d}-{uuid.uuid4().hex[:12]}"
-    block["block"]["scheduled_at_utc"] = iso(started)
+    block["block"]["scheduled_at_utc"] = None
     block["collection"].update({
         "started_at_utc": iso(started), "finished_at_utc": iso(finished),
         "created_at_utc": iso(utc_now()), "duration_ms": round((finished-started).total_seconds()*1000,3),
