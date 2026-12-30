@@ -1,0 +1,325 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/LerryAlexanderElizondoVillalobos/Time-Chain-/blob/main/schemas/block_schema.json",
+  "title": "Time Chain Block",
+  "description": "Stable schema for every Time Chain block. The template is a structural guide; production blocks require populated identity and integrity fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "chain",
+    "block",
+    "collection",
+    "time_sources",
+    "collection_status",
+    "validation",
+    "chain_integrity"
+  ],
+  "properties": {
+    "chain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain_id",
+        "protocol_version",
+        "schema_version"
+      ],
+      "properties": {
+        "chain_id": {
+          "const": "TIME_CHAIN"
+        },
+        "protocol_version": {
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "block_id",
+        "sequence",
+        "cycle_id",
+        "scheduled_at_utc"
+      ],
+      "properties": {
+        "block_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cycle_id": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "scheduled_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "collection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "started_at_utc",
+        "finished_at_utc",
+        "created_at_utc",
+        "scheduled_interval_seconds",
+        "duration_ms",
+        "execution_environment",
+        "clock_reference"
+      ],
+      "properties": {
+        "started_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finished_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "created_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "scheduled_interval_seconds": {
+          "const": 300
+        },
+        "duration_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "execution_environment": {
+          "type": "string"
+        },
+        "clock_reference": {
+          "type": "string"
+        }
+      }
+    },
+    "time_sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "source_name",
+          "operator",
+          "category",
+          "protocol",
+          "endpoint",
+          "status",
+          "queried_at_utc",
+          "source_timestamp_utc",
+          "time_scale",
+          "round_trip_ms",
+          "offset_ms",
+          "stratum",
+          "leap_indicator",
+          "smear_policy",
+          "raw_response_sha256",
+          "eligible_for_consensus",
+          "error_code",
+          "error_message"
+        ],
+        "properties": {
+          "source_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "operator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "protocol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endpoint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "success",
+              "failed",
+              "not_queried"
+            ]
+          },
+          "queried_at_utc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "source_timestamp_utc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "time_scale": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "round_trip_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "offset_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "stratum": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 16
+          },
+          "leap_indicator": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 3
+          },
+          "smear_policy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "raw_response_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "eligible_for_consensus": {
+            "type": "boolean"
+          },
+          "error_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "error_message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "collection_status": {
+      "enum": [
+        "complete",
+        "partial",
+        "no_valid_sources"
+      ]
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_valid",
+        "sources_expected",
+        "sources_queried",
+        "sources_successful",
+        "validation_timestamp_utc"
+      ],
+      "properties": {
+        "schema_valid": {
+          "type": "boolean"
+        },
+        "sources_expected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sources_queried": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sources_successful": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "validation_timestamp_utc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "chain_integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "previous_hash",
+        "hash_algorithm",
+        "canonicalization",
+        "block_hash"
+      ],
+      "properties": {
+        "previous_hash": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "hash_algorithm": {
+          "const": "SHA-256"
+        },
+        "canonicalization": {
+          "const": "RFC 8785 (JCS)"
+        },
+        "block_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}
