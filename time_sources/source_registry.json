@@ -89,13 +89,14 @@
       "protocol": "Authenticated NTP",
       "documentation": "https://www.nist.gov/pml/time-and-frequency-division/time-services/nist-authenticated-ntp-service",
       "independence": "partial",
-      "status": "candidate",
+      "status": "restricted_candidate",
       "enabled": false,
       "approval_requirements": [
         "Review eligibility and terms",
         "Implement supported authentication",
         "Store credentials only in GitHub Actions secrets"
-      ]
+      ],
+      "cost": "registration/key required; not anonymous public NTP"
     },
     {
       "source_id": "TIMEANDDATE_API",
@@ -106,7 +107,7 @@
       "documentation": "https://dev.timeanddate.com/docs/time/",
       "time_scale": "API response semantics must be verified",
       "independence": "unknown",
-      "status": "candidate",
+      "status": "excluded_from_free_set",
       "enabled": false,
       "requires_secrets": [
         "TIMEANDDATE_ACCESS_KEY",
@@ -116,7 +117,8 @@
         "Review pricing, quotas and terms",
         "Verify API response source and timestamp semantics",
         "Never commit API credentials"
-      ]
+      ],
+      "cost": "not confirmed free; API credentials and commercial terms required"
     },
     {
       "source_id": "USNO_REFERENCE",
@@ -131,7 +133,8 @@
       "enabled": false,
       "approval_requirements": [
         "Identify an official current-time distribution endpoint before implementing a collector"
-      ]
+      ],
+      "cost": "public API access; not validated as a current-time feed"
     },
     {
       "source_id": "PTB_RESEARCH",
@@ -165,13 +168,14 @@
       "protocol": "receiver_or_provider_specific",
       "time_scale": "GNSS-specific; conversion to UTC must be documented",
       "independence": "unknown",
-      "status": "research_only",
+      "status": "hardware_or_provider_required",
       "enabled": false,
       "approval_requirements": [
         "Identify actual hardware or provider",
         "Capture constellation, receiver metadata and integrity flags",
         "Document leap-second and UTC conversion handling"
-      ]
+      ],
+      "cost": "not directly available from GitHub-hosted runner"
     },
     {
       "source_id": "CLOUDFLARE_NTP",
