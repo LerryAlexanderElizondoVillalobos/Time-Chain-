@@ -82,3 +82,17 @@ El machote es el contrato estructural común. Cada bloque ordinario debe conserv
 El ejemplo incluido es una captura demostrativa basada en la marca temporal UTC proporcionada por la utilidad de hora de esta sesión. Esa marca no es una consulta NTP externa ni una fuente independiente apta para el consenso. NIST y Cloudflare aparecen explícitamente como `not_queried`: sus valores no se inventan y quedan pendientes de una ejecución real desde GitHub Actions. Por esta razón, el archivo se identifica como ejemplo y no como bloque confirmado de la cadena.
 
 Los campos `block_hash` y `previous_hash` permanecen en `null` en el ejemplo porque todavía no se ha ejecutado el motor de canonicalización y encadenamiento. Un bloque de producción no podrá publicarse como confirmado hasta validar el esquema, calcular SHA-256 sobre JSON canonicalizado (RFC 8785/JCS) y verificar el enlace con el bloque anterior.
+
+
+## 15. JSON Schema y motor inicial de bloques
+
+- Esquema de validación: `schemas/block_schema.json` (JSON Schema Draft 2020-12).
+- Generador de un bloque: `block_engine/generate_block.py`.
+- Dependencias fijadas: `requirements.txt` (`jsonschema` y `rfc8785`).
+- Workflow manual de generación: `.github/workflows/build-one-block.yml`.
+
+El generador consulta únicamente fuentes NTP con `enabled: true` en el registro. Para cada consulta guarda hora de consulta, hora transmitida por el servidor, RTT, offset estimado respecto al reloj del runner, estrato, LI y SHA-256 del paquete NTP recibido. La medición de offset depende del reloj local del runner y del trayecto de red; no debe interpretarse como exactitud metrológica certificada.
+
+El hash de bloque se calcula con SHA-256 sobre la representación JSON canonicalizada mediante RFC 8785/JCS, sustituyendo temporalmente `chain_integrity.block_hash` por `null`. El hash anterior se incorpora antes del cálculo. Los archivos se escriben secuencialmente en `chain time/blocks/`.
+
+**Protecciones:** el generador se detiene si no hay fuentes NTP aprobadas habilitadas; no crea bloques vacíos. El workflow de construcción es manual y no está programado cada cinco minutos. No activar el schedule hasta que las pruebas de red, validación, encadenamiento, concurrencia y recuperación hayan pasado.
