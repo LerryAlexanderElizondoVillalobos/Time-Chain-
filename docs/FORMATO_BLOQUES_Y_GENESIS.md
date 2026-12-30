@@ -1,0 +1,73 @@
+# Bloque Génesis y formato de bloques JSON
+
+## Propósito
+Definir un contrato estable para el Génesis y todos los bloques posteriores. El generador rellena la misma plantilla en cada ciclo.
+
+## Bloque Génesis
+Ruta: chain time/genesis_block.json.
+Debe registrar chain_id, nombre y versión de protocolo, versión de esquema, inicialización y procedencia, política de intervalos, algoritmo y canonicalización, hash inicial y snapshot/hash del registro inicial de fuentes. El Génesis se considera inmutable y su hash se conserva también fuera del propio archivo.
+
+## Ejemplo ilustrativo
+Los valores siguientes son marcadores, no mediciones reales.
+~~~json
+{
+  "chain_id": "TIME_CHAIN",
+  "protocol_version": "0.1.0",
+  "schema_version": "1.0.0",
+  "block_id": "BLOCK_000001",
+  "sequence": 1,
+  "cycle_id": "2026-12-29T22:00:00Z",
+  "collection": {
+    "started_at_utc": "2026-12-29T22:00:02Z",
+    "finished_at_utc": "2026-12-29T22:00:04Z",
+    "created_at_utc": "2026-12-29T22:00:04Z",
+    "scheduled_interval_seconds": 300
+  },
+  "time_sources": [
+    {
+      "source_id": "EXAMPLE_SOURCE",
+      "connector_version": "0.1.0",
+      "protocol": "NTP",
+      "status": "success",
+      "source_timestamp": "2026-12-29T22:00:03Z",
+      "source_time_scale": "UTC",
+      "queried_at_utc": "2026-12-29T22:00:02Z",
+      "response_time_ms": 35,
+      "uncertainty": {
+        "value": null,
+        "unit": "ms",
+        "method": null
+      },
+      "raw_response_digest": "PLACEHOLDER",
+      "error": null
+    }
+  ],
+  "collection_status": "partial",
+  "previous_hash": "GENESIS_HASH",
+  "hash_algorithm": "SHA-256",
+  "block_hash": "CALCULATED_HASH"
+}
+~~~
+
+## Semántica
+- source_timestamp: instante declarado por la fuente.
+- queried_at_utc: instante real de consulta.
+- started_at_utc y finished_at_utc: ventana de recopilación.
+- cycle_id: intervalo lógico, no sustituye el instante real.
+- response_time_ms: duración monotónica.
+- uncertainty: null si no existe método sustentado.
+- collection_status: complete, partial o no_valid_sources.
+- previous_hash: hash del bloque previo o referencia al Génesis.
+- block_hash: hash del objeto canónico sin el propio campo.
+
+## Estados de fuente
+success, timeout, unavailable, invalid_response, not_queried, error.
+
+## Canonicalización
+Fijar una regla determinista, recomendación RFC 8785 o implementación equivalente probada. Definir UTF-8, orden de claves, números y Unicode. Construir el objeto sin block_hash, canonicalizar, calcular SHA-256 e insertar el resultado. Verificar con el mismo procedimiento.
+
+## Secuencia y correcciones
+Un ciclo lógico solo puede confirmarse una vez. No editar bloques confirmados. Correcciones posteriores deben ser eventos separados que referencien el bloque afectado y expliquen la razón.
+
+## Esquemas
+Crear JSON Schema para Génesis, bloque, registro de fuentes, índice y estado. Versionar semánticamente. Cambios incompatibles requieren nueva versión y transición documentada.
