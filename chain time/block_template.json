@@ -1,0 +1,59 @@
+{
+  "chain": {
+    "chain_id": "TIME_CHAIN",
+    "protocol_version": "0.1.0",
+    "schema_version": "1.0.0"
+  },
+  "block": {
+    "block_id": null,
+    "sequence": null,
+    "cycle_id": null,
+    "scheduled_at_utc": null
+  },
+  "collection": {
+    "started_at_utc": null,
+    "finished_at_utc": null,
+    "created_at_utc": null,
+    "scheduled_interval_seconds": 300,
+    "duration_ms": null,
+    "execution_environment": null,
+    "clock_reference": null
+  },
+  "time_sources": [
+    {
+      "source_id": null,
+      "source_name": null,
+      "operator": null,
+      "category": null,
+      "protocol": null,
+      "endpoint": null,
+      "status": "not_queried",
+      "queried_at_utc": null,
+      "source_timestamp_utc": null,
+      "time_scale": null,
+      "round_trip_ms": null,
+      "offset_ms": null,
+      "stratum": null,
+      "leap_indicator": null,
+      "smear_policy": null,
+      "raw_response_sha256": null,
+      "eligible_for_consensus": false,
+      "error_code": null,
+      "error_message": null
+    }
+  ],
+  "collection_status": "no_valid_sources",
+  "validation": {
+    "schema_valid": null,
+    "sources_expected": 0,
+    "sources_queried": 0,
+    "sources_successful": 0,
+    "validation_timestamp_utc": null
+  },
+  "chain_integrity": {
+    "previous_hash": null,
+    "hash_algorithm": "SHA-256",
+    "canonicalization": "RFC 8785 (JCS)",
+    "block_hash": null
+  }
+}
