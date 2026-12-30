@@ -1,0 +1,64 @@
+name: Time Chain watchdog and recovery
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: time-chain-watchdog
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Detect a stale chain and request recovery
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const branch = 'main';
+            const workflow_id = 'build-one-block.yml';
+            const staleAfterSeconds = 420; // 7 minutes: tolerate ordinary scheduler delay.
+
+            let latestCreatedAt = null;
+            try {
+              const response = await github.rest.repos.getContent({
+                owner, repo, path: 'chain time/chain_status.json', ref: branch
+              });
+              const raw = Buffer.from(response.data.content, 'base64').toString('utf8');
+              const status = JSON.parse(raw);
+              latestCreatedAt = status.latest_block?.created_at_utc ?? null;
+            } catch (error) {
+              core.warning(`Could not read chain_status.json: ${error.message}`);
+            }
+
+            const ageSeconds = latestCreatedAt
+              ? (Date.now() - Date.parse(latestCreatedAt)) / 1000
+              : Number.POSITIVE_INFINITY;
+
+            const active = await github.rest.actions.listWorkflowRuns({
+              owner, repo, workflow_id, status: 'in_progress', per_page: 5
+            });
+
+            if (ageSeconds <= staleAfterSeconds) {
+              core.info(`Chain is fresh: latest block age ${Math.round(ageSeconds)}s.`);
+              return;
+            }
+            if (active.data.workflow_runs.length > 0) {
+              core.warning('Latest block is stale, but a block workflow is already running. Avoiding duplicate dispatch.');
+              return;
+            }
+
+            core.warning(`Latest block is stale (${Math.round(ageSeconds)}s). Dispatching recovery run.`);
+            await github.rest.actions.createWorkflowDispatch({
+              owner, repo, workflow_id, ref: branch
+            });
+            core.notice('Recovery workflow_dispatch request accepted by GitHub.');
