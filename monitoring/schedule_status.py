@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BLOCKS = ROOT / "chain time" / "blocks"
 STATUS = ROOT / "chain time" / "chain_status.json"
 INTERVAL_SECONDS = 300
-SCHEDULE_OFFSET_SECONDS = 120
+SCHEDULE_OFFSET_SECONDS = 0
 
 def utc_now() -> dt.datetime:
     return dt.datetime.now(dt.timezone.utc)
@@ -48,7 +48,7 @@ def main() -> None:
         "chain": "Time Chain",
         "status_updated_at_utc": iso(now),
         "schedule": {
-            "cron": "2-59/5 * * * *",
+            "cron": "*/5 * * * *",
             "timezone": "UTC",
             "interval_seconds": INTERVAL_SECONDS,
             "next_nominal_slot_utc": iso(next_slot),
