@@ -1,0 +1,44 @@
+name: Build one Time Chain block
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: time-chain-block-writer
+  cancel-in-progress: false
+
+jobs:
+  build-block:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Generate and validate one block
+        run: python block_engine/generate_block.py
+
+      - name: Commit block
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "chain time/blocks"
+          if git diff --cached --quiet; then
+            echo "No block generated."
+            exit 1
+          fi
+          git commit -m "Add Time Chain block"
+          git push
