@@ -130,7 +130,7 @@ def main():
             observations.append(item)
             time.sleep(0.25)
 
-    finished = utc_now()
+    if successful == 0:\n        raise SystemExit("No enabled time source returned a valid NTP response; refusing to create a block without real source data.")\n\n    finished = utc_now()
     block = template
     block["block"]["sequence"] = sequence
     block["block"]["cycle_id"] = iso(started)
