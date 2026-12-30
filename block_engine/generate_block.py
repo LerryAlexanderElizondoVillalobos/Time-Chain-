@@ -81,6 +81,8 @@ def main():
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
     enabled = [s for s in registry["sources"] if s.get("enabled") is True and s.get("protocol","").upper().startswith("NTP")]
+    if not enabled:
+        raise SystemExit("No approved NTP sources are enabled. Refusing to create an empty-source block.")
     BLOCKS.mkdir(parents=True, exist_ok=True)
 
     previous_hash = None
@@ -131,7 +133,7 @@ def main():
     finished = utc_now()
     block = template
     block["block"]["sequence"] = sequence
-    block["block"]["cycle_id"] = iso(started).replace(":", "").replace("-", "")
+    block["block"]["cycle_id"] = iso(started)
     block["block"]["block_id"] = f"TC-{sequence:012d}-{uuid.uuid4().hex[:12]}"
     block["block"]["scheduled_at_utc"] = iso(started)
     block["collection"].update({
