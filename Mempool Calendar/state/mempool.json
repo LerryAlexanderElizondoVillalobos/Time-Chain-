@@ -1,0 +1,26 @@
+{
+  "protocol": "mempool-calendar",
+  "protocol_version": "0.1.0",
+  "layer": 2,
+  "status": "initialized",
+  "layer1_source": {
+    "repository": "LerryAlexanderElizondoVillalobos/Time-Chain-",
+    "role": "authoritative_time_reference",
+    "block_lookup": "not_implemented"
+  },
+  "counts": {
+    "inbox": 0,
+    "review": 0,
+    "pending": 0,
+    "dispatched": 0,
+    "quarantined": 0,
+    "registered_in_layer2": 0
+  },
+  "items": [],
+  "last_updated_utc": null,
+  "notes": [
+    "Initial empty state; no transactions have been received.",
+    "No Layer 1 block timestamp has been assigned.",
+    "Automated classification, dispatch, and Layer 2 block generation are not implemented."
+  ]
+}
