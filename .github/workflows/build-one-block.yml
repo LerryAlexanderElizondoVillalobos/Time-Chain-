@@ -15,6 +15,12 @@ on:
   schedule:
     - cron: "2-59/5 * * * *"
   workflow_dispatch:
+    inputs:
+      chain_handoff:
+        description: "Internal handoff from the previously committed block"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -34,15 +40,48 @@ jobs:
         with:
           fetch-depth: 0
 
+      # A block hands off to the same workflow immediately, but this guard
+      # prevents that handoff from creating a second block inside the
+      # five-minute cadence. The independent schedule remains the clock.
+      - name: Enforce five-minute interval for internal handoffs
+        id: handoff_guard
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.chain_handoff == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            try {
+              const response = await github.rest.repos.getContent({
+                owner, repo, path: 'chain time/chain_status.json', ref: 'main'
+              });
+              const status = JSON.parse(Buffer.from(response.data.content, 'base64').toString('utf8'));
+              const created = status.latest_block?.created_at_utc;
+              if (created) {
+                const ageSeconds = (Date.now() - Date.parse(created)) / 1000;
+                if (Number.isFinite(ageSeconds) && ageSeconds < 300) {
+                  core.info(`Latest block is only ${Math.round(ageSeconds)}s old; handoff is acknowledged and the five-minute schedule will create the next block.`);
+                  core.setOutput('should_build', 'false');
+                  return;
+                }
+              }
+            } catch (error) {
+              core.warning(`Could not read prior chain status; allowing handoff generation: ${error.message}`);
+            }
+            core.setOutput('should_build', 'true');
+
       - name: Set up Python
+        if: steps.handoff_guard.outputs.should_build != 'false'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install pinned dependencies
+        if: steps.handoff_guard.outputs.should_build != 'false'
         run: python -m pip install --disable-pip-version-check -r requirements.txt
 
       - name: Generate block from enabled time endpoints (retry transient failures)
+        if: steps.handoff_guard.outputs.should_build != 'false'
         shell: bash
         run: |
           for attempt in 1 2 3; do
@@ -59,9 +98,11 @@ jobs:
           exit 1
 
       - name: Write schedule heartbeat
+        if: steps.handoff_guard.outputs.should_build != 'false'
         run: python monitoring/schedule_status.py
 
       - name: Commit new block and status
+        if: steps.handoff_guard.outputs.should_build != 'false'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -71,9 +112,25 @@ jobs:
             exit 1
           fi
           git commit -m "Add Time Chain block"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git push origin "HEAD:main"
 
-      - name: Trigger explorer deployment after bot commit
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run deploy-explorer.yml --ref main
+      # GITHUB_TOKEN can dispatch workflows explicitly. This avoids relying on
+      # a push event caused by the bot commit, which GitHub intentionally filters.
+      - name: Dispatch explorer deployment and next block handoff
+        if: steps.handoff_guard.outputs.should_build != 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+
+            await github.rest.actions.createWorkflowDispatch({
+              owner, repo, workflow_id: 'deploy-explorer.yml', ref: 'main'
+            });
+            core.notice('Explorer deployment dispatch accepted.');
+
+            await github.rest.actions.createWorkflowDispatch({
+              owner, repo, workflow_id: 'build-one-block.yml', ref: 'main',
+              inputs: { chain_handoff: 'true' }
+            });
+            core.notice('Next-block handoff dispatch accepted.');
