@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BLOCKS = ROOT / "chain time" / "blocks"
 STATUS = ROOT / "chain time" / "chain_status.json"
 INTERVAL_SECONDS = 300
+SCHEDULE_OFFSET_SECONDS = 120
 
 def utc_now() -> dt.datetime:
     return dt.datetime.now(dt.timezone.utc)
@@ -20,11 +21,18 @@ def utc_now() -> dt.datetime:
 def iso(value: dt.datetime) -> str:
     return value.astimezone(dt.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
+def next_nominal_slot(epoch: int) -> dt.datetime:
+    next_epoch = (
+        ((epoch - SCHEDULE_OFFSET_SECONDS) // INTERVAL_SECONDS + 1)
+        * INTERVAL_SECONDS
+        + SCHEDULE_OFFSET_SECONDS
+    )
+    return dt.datetime.fromtimestamp(next_epoch, dt.timezone.utc)
+
 def main() -> None:
     now = utc_now()
     epoch = int(now.timestamp())
-    next_epoch = ((epoch // INTERVAL_SECONDS) + 1) * INTERVAL_SECONDS
-    next_slot = dt.datetime.fromtimestamp(next_epoch, dt.timezone.utc)
+    next_slot = next_nominal_slot(epoch)
     block_files = sorted(p for p in BLOCKS.glob("*.json") if p.is_file())
     latest = None
     if block_files:
@@ -40,7 +48,7 @@ def main() -> None:
         "chain": "Time Chain",
         "status_updated_at_utc": iso(now),
         "schedule": {
-            "cron": "*/5 * * * *",
+            "cron": "2-59/5 * * * *",
             "timezone": "UTC",
             "interval_seconds": INTERVAL_SECONDS,
             "next_nominal_slot_utc": iso(next_slot),
