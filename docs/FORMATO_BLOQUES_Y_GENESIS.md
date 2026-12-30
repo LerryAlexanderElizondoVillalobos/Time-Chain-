@@ -71,3 +71,14 @@ Un ciclo lógico solo puede confirmarse una vez. No editar bloques confirmados. 
 
 ## Esquemas
 Crear JSON Schema para Génesis, bloque, registro de fuentes, índice y estado. Versionar semánticamente. Cambios incompatibles requieren nueva versión y transición documentada.
+
+## Archivos oficiales del machote y ejemplo
+
+- Machote permanente: [`chain time/block_template.json`](../chain%20time/block_template.json).
+- Ejemplo poblado: [`chain time/examples/example_block_000001.json`](../chain%20time/examples/example_block_000001.json).
+
+El machote es el contrato estructural común. Cada bloque ordinario debe conservar exactamente sus grupos y nombres de campos; los valores se completan con los resultados de cada ejecución. Cuando un dato no se conoce, se registra como `null` y se explica mediante el estado o el campo de error correspondiente. No se permite sustituir un dato ausente por una estimación no identificada.
+
+El ejemplo incluido es una captura demostrativa basada en la marca temporal UTC proporcionada por la utilidad de hora de esta sesión. Esa marca no es una consulta NTP externa ni una fuente independiente apta para el consenso. NIST y Cloudflare aparecen explícitamente como `not_queried`: sus valores no se inventan y quedan pendientes de una ejecución real desde GitHub Actions. Por esta razón, el archivo se identifica como ejemplo y no como bloque confirmado de la cadena.
+
+Los campos `block_hash` y `previous_hash` permanecen en `null` en el ejemplo porque todavía no se ha ejecutado el motor de canonicalización y encadenamiento. Un bloque de producción no podrá publicarse como confirmado hasta validar el esquema, calcular SHA-256 sobre JSON canonicalizado (RFC 8785/JCS) y verificar el enlace con el bloque anterior.
