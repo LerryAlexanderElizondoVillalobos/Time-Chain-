@@ -12,12 +12,12 @@ Identificar fuentes diversas, documentadas y consultables desde el entorno de ej
 | Fuente | Método documentado | Qué aporta | Limitaciones / decisión |
 |---|---|---|---|
 | NIST Internet Time Service (ITS) | NTP por UDP/123; NIST documenta NTPv3/v4 | Acceso a servidores operados por NIST y sincronizados con su infraestructura de tiempo | **Prioridad alta para prueba.** Confirmar salida UDP/123 desde GitHub-hosted runners. No confundir resolución del campo NTP con exactitud real de extremo a extremo. |
-| NPL NTP | NTP | NPL declara operar cinco servidores NTP independientes en ubicaciones diversas, vinculados a UTC(NPL) | **Prioridad alta para prueba.** Los servidores comparten operador y escala UTC(NPL): diversidad de infraestructura, no cinco autoridades temporales independientes. Confirmar endpoints y acceso en la guía técnica. |
+| NPL NTP | NTP UDP/123 | `ntp1.npl.co.uk` a `ntp5.npl.co.uk`; guía oficial actualizada con cinco servidores en tres ubicaciones, referenciados a UTC(NPL) | **Prioridad alta para prueba.** La diversidad física mejora resiliencia, pero los cinco servidores comparten operador y referencia UTC(NPL); no son cinco autoridades metrológicas independientes. |
 | NTP Pool | NTP mediante pool distribuido | Conjunto global de servidores administrados por participantes | **Complementaria.** La selección de servidor puede variar; no es una autoridad metrológica única. No contar cada servidor del pool como fuente institucional independiente. Respetar políticas del proyecto. |
 | NIST Authenticated NTP | Servicio NTP autenticado | Autenticación criptográfica de la identidad del servicio NIST | **Fase posterior.** Revisar requisitos de acceso, términos y compatibilidad del cliente antes de implementarlo. |
 | timeanddate Time API | HTTPS API | Hora actual por ubicación y datos de zona horaria | **Opcional.** Requiere access key y secret key; evaluar plan, cuotas y condiciones. Es una API comercial/gestionada, no asumir que constituye una referencia metrológica independiente. |
 | USNO | API pública de datos astronómicos/temporales y documentación de UTC(USNO) | Fuente institucional relevante para escalas y datos de tiempo | **No aprobar todavía como consulta de hora actual.** La API pública documentada no debe confundirse con un endpoint NTP/clock query. Investigar servicio concreto de distribución antes de añadir un conector. |
-| PTB | Servicios oficiales de tiempo y frecuencia | Instituto nacional de metrología alemán | **Candidato pendiente.** La búsqueda documental inicial no confirmó un endpoint público NTP apto para el conector; no inventar hostname ni protocolo. |
+| PTB | NTP UDP/123; NTS opcional | `ptbtime1.ptb.de` a `ptbtime4.ptb.de`; PTB opera cuatro servidores NTP públicos y ofrece NTS para clientes compatibles | **Candidata para prueba.** Confirmar DNS, UDP/123 y, si se desea NTS, compatibilidad del cliente. No confundir los antiguos servicios autenticados con clave precompartida con el servicio NTS actual. |
 | GNSS (GPS/Galileo/GLONASS/BeiDou) | Receptor GNSS o proveedor con telemetría verificable | Señales y escalas temporales de sistemas satelitales | **No disponible directamente en un runner cloud estándar.** Requiere receptor físico o servicio intermediario documentado; convertir escalas correctamente y registrar la procedencia. |
 
 ## 3. Fuentes oficiales consultadas
@@ -26,6 +26,8 @@ Identificar fuentes diversas, documentadas y consultables desde el entorno de ej
 - Lista de servidores NIST ITS: https://tf.nist.gov/tf-cgi/servers.cgi/en-en/
 - NIST Authenticated NTP: https://www.nist.gov/pml/time-and-frequency-division/time-services/nist-authenticated-ntp-service
 - NPL Network Time Protocol: https://www.npl.co.uk/products-services/time-frequency/network-time-protocol
+- NPL NTP user guide (endpoints actuales): https://www.npl.co.uk/products-services/time-frequency/network-time-protocol/user-guide
+- PTB public NTP endpoints and NTS: https://webtai.bipm.org/ftp/pub/tai/annual-reports/bipm-annual-report/TIMESERVICES/timeservices_2025.pdf
 - NPL Time Scales / UTC(NPL): https://www.npl.co.uk/research/time-frequency/time-scales
 - NTP Pool: https://www.ntppool.org/en/
 - NTP Pool — cómo participar y política operacional: https://www.ntppool.org/en/join.html
@@ -90,3 +92,10 @@ Consultas concurrentes limitadas, timeout individual, reintentos acotados con ba
 ## 10. Criterio de aprobación
 
 Documentación accesible, método probado desde el entorno real, interpretación temporal correcta, límites conocidos, manejo de fallos y precisión no exagerada. La fuente solo cambia a `approved` después de pasar pruebas técnicas y revisión. El estado ejecutable se mantiene en `time_sources/source_registry.json`.
+
+
+## 11. Prueba desde GitHub Actions
+
+Se añadió una prueba manual en `.github/workflows/source-connectivity.yml`, ejecutable desde la pestaña Actions mediante **Time source connectivity test → Run workflow**. El script `scripts/check_time_sources.py` consulta por NTP los endpoints públicos de NIST, NPL, PTB y NTP Pool desde el runner de GitHub Actions. Registra resolución DNS, respuesta UDP/123, validación básica del paquete NTP, estrato, timestamp transmitido y RTT.
+
+**Importante:** el workflow se creó, pero aún no se ha ejecutado. Por tanto, la conectividad desde GitHub Actions sigue **sin verificar** hasta que exista una ejecución y se revisen sus resultados. La prueba no consulta todavía timeanddate, NIST Authenticated NTP, USNO ni GNSS: requieren credenciales, un endpoint de distribución de tiempo validado o hardware/proveedor específico. 
