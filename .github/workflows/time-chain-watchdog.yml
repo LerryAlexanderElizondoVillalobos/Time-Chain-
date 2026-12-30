@@ -26,7 +26,7 @@ jobs:
             const repo = context.repo.repo;
             const branch = 'main';
             const workflow_id = 'build-one-block.yml';
-            const staleAfterSeconds = 420; // 7 minutes: tolerate ordinary scheduler delay.
+            const staleAfterSeconds = 420;
 
             let latestCreatedAt = null;
             try {
@@ -44,16 +44,19 @@ jobs:
               ? (Date.now() - Date.parse(latestCreatedAt)) / 1000
               : Number.POSITIVE_INFINITY;
 
-            const active = await github.rest.actions.listWorkflowRuns({
-              owner, repo, workflow_id, status: 'in_progress', per_page: 5
+            const recentRuns = await github.rest.actions.listWorkflowRuns({
+              owner, repo, workflow_id, per_page: 10
             });
+            const activeRuns = recentRuns.data.workflow_runs.filter(run =>
+              ['queued', 'in_progress', 'waiting', 'pending'].includes(run.status)
+            );
 
             if (ageSeconds <= staleAfterSeconds) {
               core.info(`Chain is fresh: latest block age ${Math.round(ageSeconds)}s.`);
               return;
             }
             if (activeRuns.length > 0) {
-              core.warning('Latest block is stale, but a block workflow is already running. Avoiding duplicate dispatch.');
+              core.warning('Latest block is stale, but a block workflow is already active. Avoiding duplicate dispatch.');
               return;
             }
 
