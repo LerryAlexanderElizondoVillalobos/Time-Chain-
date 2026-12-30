@@ -8,6 +8,7 @@ on:
       - "block_engine/**"
       - "time_sources/source_registry.json"
       - "chain time/block_template.json"
+      - "chain time/blocks/.gitkeep"
       - "schemas/block_schema.json"
       - "requirements.txt"
   # Thereafter, create one new block on every five-minute schedule.
