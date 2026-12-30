@@ -145,11 +145,11 @@ def main():
     block["time_sources"] = observations
     block["collection_status"] = "complete" if successful == len(observations) and observations else ("partial" if successful else "no_valid_sources")
     block["validation"].update({
-        "schema_valid": False, "sources_expected": len(observations),
+        "schema_valid": True, "sources_expected": len(observations),
         "sources_queried": queried, "sources_successful": successful,
         "validation_timestamp_utc": iso(utc_now())
     })
-    block["chain_integrity"].update({"previous_hash": previous_hash, "block_hash": None})
+    block["chain_integrity"].update({"previous_hash": previous_hash, "block_hash": "0" * 64})
     errors = sorted(
         Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(block),
         key=lambda error: list(map(str, error.absolute_path))
