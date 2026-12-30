@@ -150,9 +150,16 @@ def main():
         "validation_timestamp_utc": iso(utc_now())
     })
     block["chain_integrity"].update({"previous_hash": previous_hash, "block_hash": None})
-    errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(block))
+    errors = sorted(
+        Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(block),
+        key=lambda error: list(map(str, error.absolute_path))
+    )
     if errors:
-        raise SystemExit("Block schema validation failed:\n" + "\n".join(e.message for e in errors))
+        details = []
+        for error in errors:
+            location = ".".join(str(part) for part in error.absolute_path) or "<root>"
+            details.append(f"{location}: {error.message}")
+        raise SystemExit("Block schema validation failed:\n" + "\n".join(details))
     block["validation"]["schema_valid"] = True
     block["chain_integrity"]["block_hash"] = canonical_hash(block)
     filename = f"{sequence:012d}_{block['block']['block_id']}.json"
