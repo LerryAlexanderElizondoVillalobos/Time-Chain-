@@ -52,7 +52,7 @@ jobs:
               core.info(`Chain is fresh: latest block age ${Math.round(ageSeconds)}s.`);
               return;
             }
-            if (active.data.workflow_runs.length > 0) {
+            if (activeRuns.length > 0) {
               core.warning('Latest block is stale, but a block workflow is already running. Avoiding duplicate dispatch.');
               return;
             }
