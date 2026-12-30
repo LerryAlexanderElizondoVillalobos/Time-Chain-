@@ -41,8 +41,21 @@ jobs:
       - name: Install pinned dependencies
         run: python -m pip install --disable-pip-version-check -r requirements.txt
 
-      - name: Generate block from every enabled time endpoint
-        run: python block_engine/generate_block.py
+      - name: Generate block from every enabled time endpoint (retry transient failures)
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            echo "Block generation attempt ${attempt}/3"
+            if python block_engine/generate_block.py; then
+              exit 0
+            fi
+            if [ "${attempt}" -lt 3 ]; then
+              echo "::warning::Generation failed; retrying in 15 seconds."
+              sleep 15
+            fi
+          done
+          echo "::error::Block generation failed after 3 attempts."
+          exit 1
 
       - name: Write schedule heartbeat and next nominal slot
         run: python monitoring/schedule_status.py
