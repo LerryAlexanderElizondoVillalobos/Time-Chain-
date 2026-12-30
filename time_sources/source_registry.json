@@ -25,6 +25,9 @@
         "Verify DNS and UDP/123 from GitHub Actions",
         "Implement and test NTP parser",
         "Record stratum, root delay/dispersion and measured offset where available"
+      ],
+      "endpoints": [
+        "time.nist.gov"
       ]
     },
     {
@@ -44,6 +47,13 @@
         "Obtain official endpoint list from NPL user guide",
         "Verify UDP/123 from GitHub Actions",
         "Document common operator and UTC(NPL) reference across servers"
+      ],
+      "endpoints": [
+        "ntp1.npl.co.uk",
+        "ntp2.npl.co.uk",
+        "ntp3.npl.co.uk",
+        "ntp4.npl.co.uk",
+        "ntp5.npl.co.uk"
       ]
     },
     {
@@ -63,6 +73,9 @@
         "Verify pool usage policy",
         "Record selected server identity per response",
         "Do not count pool endpoints as a single metrology authority"
+      ],
+      "endpoints": [
+        "pool.ntp.org"
       ]
     },
     {
@@ -122,15 +135,22 @@
       "name": "Physikalisch-Technische Bundesanstalt",
       "operator": "PTB",
       "category": "national_metrology_institute",
-      "protocol": "not_verified",
+      "protocol": "NTP over UDP/123; optional NTS for compatible clients",
       "documentation": "https://www.ptb.de/",
       "time_scale": "to be verified",
       "independence": "unknown",
-      "status": "research_only",
+      "status": "candidate",
       "enabled": false,
       "approval_requirements": [
-        "Identify official public time service and protocol",
-        "Verify access from GitHub Actions"
+        "Verify DNS and UDP/123 from GitHub Actions",
+        "Validate response parsing and UTC(PTB) provenance",
+        "Evaluate NTS separately if authenticated transport is required"
+      ],
+      "endpoints": [
+        "ptbtime1.ptb.de",
+        "ptbtime2.ptb.de",
+        "ptbtime3.ptb.de",
+        "ptbtime4.ptb.de"
       ]
     },
     {
