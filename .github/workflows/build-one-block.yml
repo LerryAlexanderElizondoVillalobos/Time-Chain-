@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: time-chain-block-writer
@@ -71,3 +72,8 @@ jobs:
           fi
           git commit -m "Add Time Chain block"
           git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Trigger explorer deployment after bot commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy-explorer.yml --ref main
