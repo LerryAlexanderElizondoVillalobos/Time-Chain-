@@ -6,12 +6,15 @@ from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
 
-def shape(value):
+
+def structure(value):
+    """Compare JSON keys and array item structure, not populated scalar types."""
     if isinstance(value, dict):
-        return {key: shape(child) for key, child in sorted(value.items())}
+        return {key: structure(child) for key, child in sorted(value.items())}
     if isinstance(value, list):
-        return ["array", shape(value[0]) if value else None]
-    return type(value).__name__
+        return ["array", structure(value[0]) if value else None]
+    return "value"
+
 
 class BlockContractTests(unittest.TestCase):
     def setUp(self):
@@ -23,8 +26,7 @@ class BlockContractTests(unittest.TestCase):
         Draft202012Validator.check_schema(self.schema)
 
     def test_template_and_example_have_identical_field_structure(self):
-        # Ignore array length: a populated example can contain multiple source records.
-        self.assertEqual(shape(self.template), shape(self.example))
+        self.assertEqual(structure(self.template), structure(self.example))
 
     def test_template_has_all_contract_sections(self):
         expected = {"chain", "block", "collection", "time_sources",
@@ -34,6 +36,7 @@ class BlockContractTests(unittest.TestCase):
     def test_production_schema_rejects_unpopulated_template(self):
         errors = list(Draft202012Validator(self.schema).iter_errors(self.template))
         self.assertTrue(errors, "The blank template must not be accepted as a production block.")
+
 
 if __name__ == "__main__":
     unittest.main()
