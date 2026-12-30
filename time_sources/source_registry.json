@@ -1,5 +1,5 @@
 {
-  "registry_version": "1.0.0",
+  "registry_version": "1.1.0",
   "last_reviewed": "2026-12-29",
   "policy": {
     "default_enabled": false,
@@ -28,7 +28,8 @@
       ],
       "endpoints": [
         "time.nist.gov"
-      ]
+      ],
+      "cost": "free"
     },
     {
       "source_id": "NPL_NTP",
@@ -54,7 +55,8 @@
         "ntp3.npl.co.uk",
         "ntp4.npl.co.uk",
         "ntp5.npl.co.uk"
-      ]
+      ],
+      "cost": "free"
     },
     {
       "source_id": "NTP_POOL",
@@ -76,7 +78,8 @@
       ],
       "endpoints": [
         "pool.ntp.org"
-      ]
+      ],
+      "cost": "free"
     },
     {
       "source_id": "NIST_AUTH_NTP",
@@ -151,7 +154,8 @@
         "ptbtime2.ptb.de",
         "ptbtime3.ptb.de",
         "ptbtime4.ptb.de"
-      ]
+      ],
+      "cost": "free"
     },
     {
       "source_id": "GNSS_PROVIDER",
@@ -167,6 +171,85 @@
         "Identify actual hardware or provider",
         "Capture constellation, receiver metadata and integrity flags",
         "Document leap-second and UTC conversion handling"
+      ]
+    },
+    {
+      "source_id": "CLOUDFLARE_NTP",
+      "name": "Cloudflare Public NTP",
+      "operator": "Cloudflare",
+      "category": "public_ntp",
+      "protocol": "NTP; NTS supported by compatible clients",
+      "transport": "UDP",
+      "port": 123,
+      "endpoint": "time.cloudflare.com",
+      "documentation": "https://developers.cloudflare.com/time-services/ntp/",
+      "time_scale": "Provider service; document as UTC realization only as provider specifies",
+      "leap_policy": "No leap smear",
+      "independence": "partial",
+      "status": "candidate",
+      "enabled": false,
+      "cost": "free",
+      "approval_requirements": [
+        "Verify DNS and UDP/123 from GitHub Actions",
+        "Record leap policy and provider identity",
+        "Test NTS separately if implementing authenticated mode"
+      ]
+    },
+    {
+      "source_id": "GOOGLE_PUBLIC_NTP",
+      "name": "Google Public NTP",
+      "operator": "Google",
+      "category": "public_ntp",
+      "protocol": "NTP/SNTP v3/v4",
+      "transport": "UDP",
+      "port": 123,
+      "endpoints": [
+        "time.google.com",
+        "time1.google.com",
+        "time2.google.com",
+        "time3.google.com",
+        "time4.google.com"
+      ],
+      "documentation": "https://developers.google.com/time/",
+      "time_scale": "Google public time service based on atomic clocks",
+      "leap_policy": "Leap smear; do not combine raw samples with non-smear sources without normalization",
+      "independence": "partial",
+      "status": "candidate",
+      "enabled": false,
+      "cost": "free",
+      "approval_requirements": [
+        "Verify DNS and UDP/123 from GitHub Actions",
+        "Tag samples as leap-smeared",
+        "Review Google Public NTP terms and no-SLA conditions"
+      ]
+    },
+    {
+      "source_id": "META_PUBLIC_NTP",
+      "name": "Meta Public NTP",
+      "operator": "Meta",
+      "category": "public_ntp",
+      "protocol": "NTP",
+      "transport": "UDP",
+      "port": 123,
+      "endpoints": [
+        "time.facebook.com",
+        "time1.facebook.com",
+        "time2.facebook.com",
+        "time3.facebook.com",
+        "time4.facebook.com",
+        "time5.facebook.com"
+      ],
+      "documentation": "https://engineering.fb.com/2020/03/18/production-engineering/ntp-service/",
+      "time_scale": "Meta public time service",
+      "leap_policy": "Leap smear documented at approximately 18 hours",
+      "independence": "partial",
+      "status": "candidate",
+      "enabled": false,
+      "cost": "free",
+      "approval_requirements": [
+        "Verify DNS and UDP/123 from GitHub Actions",
+        "Tag samples as leap-smeared",
+        "Treat endpoints as one operator, not six independent authorities"
       ]
     }
   ]
