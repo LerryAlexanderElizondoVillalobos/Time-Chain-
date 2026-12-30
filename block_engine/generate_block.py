@@ -97,20 +97,18 @@ def main():
     queried = successful = 0
     for source in enabled:
         endpoints = source.get("endpoints") or ([source["endpoint"]] if source.get("endpoint") else [])
-        # One representative endpoint per source per 5-minute block; rotate/fan-out can be added later.
-        host = endpoints[0] if endpoints else None
-        item = {
-            "source_id": source["source_id"], "source_name": source["name"],
-            "operator": source["operator"], "category": source["category"],
-            "protocol": source["protocol"], "endpoint": host,
-            "status": "not_queried", "queried_at_utc": None,
-            "source_timestamp_utc": None, "time_scale": source.get("time_scale"),
-            "round_trip_ms": None, "offset_ms": None, "stratum": None,
-            "leap_indicator": None, "smear_policy": source.get("leap_policy"),
-            "raw_response_sha256": None, "eligible_for_consensus": False,
-            "error_code": None, "error_message": None
-        }
-        if host:
+        for host in endpoints:
+            item = {
+                "source_id": source["source_id"], "source_name": source["name"],
+                "operator": source["operator"], "category": source["category"],
+                "protocol": source["protocol"], "endpoint": f"{host}:{int(source.get('port', 123))}/UDP",
+                "status": "not_queried", "queried_at_utc": None,
+                "source_timestamp_utc": None, "time_scale": source.get("time_scale"),
+                "round_trip_ms": None, "offset_ms": None, "stratum": None,
+                "leap_indicator": None, "smear_policy": source.get("leap_policy"),
+                "raw_response_sha256": None, "eligible_for_consensus": False,
+                "error_code": None, "error_message": None
+            }
             queried += 1
             item["queried_at_utc"] = iso(utc_now())
             try:
@@ -127,8 +125,10 @@ def main():
                     "error_code": None, "error_message": None
                 })
             except Exception as exc:
-                item.update({"status":"failed","error_code":type(exc).__name__,"error_message":str(exc)[:500]})
-        observations.append(item)
+                item.update({"status": "failed", "error_code": type(exc).__name__,
+                             "error_message": str(exc)[:500]})
+            observations.append(item)
+            time.sleep(0.25)
 
     finished = utc_now()
     block = template
@@ -145,7 +145,7 @@ def main():
     block["time_sources"] = observations
     block["collection_status"] = "complete" if successful == len(observations) and observations else ("partial" if successful else "no_valid_sources")
     block["validation"].update({
-        "schema_valid": False, "sources_expected": len(enabled),
+        "schema_valid": False, "sources_expected": len(observations),
         "sources_queried": queried, "sources_successful": successful,
         "validation_timestamp_utc": iso(utc_now())
     })
