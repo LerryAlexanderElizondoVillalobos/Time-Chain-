@@ -58,8 +58,10 @@
           "format": "date-time"
         },
         "scheduled_at_utc": {
-          "type": "string",
-          "format": "date-time"
+          "type": [
+            "string",
+            "null"
+          ]
         }
       }
     },
