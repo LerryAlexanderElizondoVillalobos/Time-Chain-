@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/LerryAlexanderElizondoVillalobos/Time-Chain-/blob/main/Mempool%20Calendar/schemas/layer2_transaction.schema.json",
+  "title": "Mempool Calendar Layer 2 Transaction",
+  "description": "Intake and processing record. Layer 1 timestamp references must resolve to an existing confirmed Time Chain block.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "item_id",
+    "received_at",
+    "source",
+    "payload",
+    "classification",
+    "status"
+  ],
+  "properties": {
+    "item_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "object",
+      "required": ["type", "reference"],
+      "properties": {
+        "type": { "type": "string", "minLength": 1 },
+        "reference": { "type": "string", "minLength": 1 },
+        "reported_at": { "type": ["string", "null"], "format": "date-time" }
+      },
+      "additionalProperties": true
+    },
+    "payload": {
+      "description": "Original or safely stored payload reference. Do not place secrets in repository files.",
+      "type": "object"
+    },
+    "classification": {
+      "type": "object",
+      "required": ["type", "destination", "review_status"],
+      "properties": {
+        "type": { "type": "string", "minLength": 1 },
+        "destination": { "type": ["string", "null"] },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["low", "normal", "high", "urgent", "unclassified"]
+        },
+        "review_status": {
+          "type": "string",
+          "enum": ["unreviewed", "needs_human_review", "approved", "rejected"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "status": {
+      "type": "string",
+      "enum": ["received", "review", "pending", "dispatched", "quarantined", "registered_in_layer2"]
+    },
+    "validation": {
+      "type": "object",
+      "properties": {
+        "valid": { "type": ["boolean", "null"] },
+        "errors": { "type": "array", "items": { "type": "string" } },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "layer1_timestamp": {
+      "description": "Reference to an existing confirmed Layer 1 block; null until resolved.",
+      "type": ["object", "null"],
+      "required": ["block_id", "block_timestamp_utc", "block_reference"],
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1 },
+        "block_timestamp_utc": { "type": "string", "format": "date-time" },
+        "block_reference": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "dispatch": {
+      "type": ["object", "null"],
+      "properties": {
+        "destination": { "type": "string" },
+        "dispatched_at": { "type": "string", "format": "date-time" },
+        "receipt_reference": { "type": "string" }
+      },
+      "required": ["destination", "dispatched_at", "receipt_reference"],
+      "additionalProperties": false
+    },
+    "layer2_block_reference": {
+      "type": ["string", "null"]
+    }
+  }
+}
