@@ -1,212 +1,250 @@
 # TIME CHAIN
 
-**Layer 1 — Infraestructura de recopilación temporal, generación de bloques y registro verificable.**
+**Layer 1 — Infraestructura de recopilación y registro de referencias temporales**
 
-Time Chain consulta fuentes NTP públicas habilitadas, registra las respuestas y metadatos de cada consulta, genera bloques JSON y enlaza sus hashes mediante SHA-256 sobre JSON canonicalizado con RFC 8785 (JCS). GitHub Actions ejecuta el ciclo de generación, supervisa retrasos y solicita la publicación del explorador de GitHub Pages.
+Time Chain es una infraestructura para consultar múltiples fuentes de tiempo, conservar sus respuestas con trazabilidad y generar bloques JSON enlazados criptográficamente. La frecuencia objetivo de generación es cada cinco minutos, mediante GitHub Actions.
 
-> **Estado y alcance:** este README describe el código y los workflows presentes en el repositorio en la fecha de esta actualización. La programación y el mecanismo de recuperación están configurados, pero no garantizan ejecuciones puntuales. Mempool Calendar es una fase futura y todavía no forma parte del generador actual.
+> **Estado:** especificación y desarrollo inicial. La automatización descrita aquí es el objetivo del proyecto; cada componente se considerará operativo únicamente después de implementarse y superar sus pruebas.
 
-## Índice
+## 1. Objetivo
 
-- [1. Qué hace Time Chain](#1-qué-hace-time-chain)
-- [2. Arquitectura](#2-arquitectura)
-- [3. Fuentes de tiempo](#3-fuentes-de-tiempo)
-- [4. Cómo se genera un bloque](#4-cómo-se-genera-un-bloque)
-- [5. Estructura e integridad](#5-estructura-e-integridad)
-- [6. Automatización y recuperación](#6-automatización-y-recuperación)
-- [7. Explorador y GitHub Pages](#7-explorador-y-github-pages)
-- [8. Mempool Calendar — fase futura](#8-mempool-calendar--fase-futura)
-- [9. Ejecución manual](#9-ejecución-manual)
-- [10. Seguridad y límites](#10-seguridad-y-límites)
-- [11. Documentación](#11-documentación)
+Time Chain busca:
 
-## 1. Qué hace Time Chain
+1. Mantener un catálogo extensible de fuentes temporales.
+2. Consultar automáticamente las fuentes habilitadas.
+3. Registrar respuestas, origen, momento de consulta, estado y metadatos de calidad disponibles.
+4. Normalizar los datos sin confundir escalas temporales, protocolos o tipos de fuente.
+5. Insertar los resultados en un esquema JSON común.
+6. Generar bloques históricos enlazados mediante hashes.
+7. Automatizar el ciclo con GitHub Actions, con una programación objetivo de cinco minutos.
+8. Detectar fallos, intervalos sin observación y alteraciones de integridad.
 
-Cada ejecución intenta consultar endpoints NTP habilitados, conserva el resultado de cada consulta, valida un documento JSON y lo enlaza criptográficamente con el bloque anterior.
+## 2. Orden de implementación
 
-1. Lee el machote JSON, el registro de fuentes y el JSON Schema.
-2. Selecciona fuentes habilitadas cuyo protocolo sea NTP.
-3. Consulta sus endpoints UDP y conserva resultados.
-4. Rechaza respuestas NTP inválidas o servidores no sincronizados.
-5. Si al menos una fuente responde válidamente, construye y valida un bloque.
-6. Calcula el hash del bloque y enlaza el bloque nuevo con el hash anterior.
-7. Escribe el bloque en el repositorio.
-8. El workflow actualiza el estado, hace commit y solicita el despliegue del explorador.
+La automatización periódica no debe activarse hasta validar las consultas y el formato de los bloques.
 
-Un bloque puede tener estado complete o partial. Si ninguna fuente NTP habilitada devuelve una respuesta válida, el generador se detiene y no crea un bloque vacío.
+1. Investigar y documentar fuentes, protocolos, límites y condiciones de acceso.
+2. Implementar conectores independientes para cada fuente o protocolo.
+3. Probar la recopilación, respuestas, latencia y manejo de errores.
+4. Crear el registro central de fuentes.
+5. Definir el Bloque Génesis y los esquemas JSON.
+6. Implementar el motor de normalización, validación, generación y encadenamiento.
+7. Implementar recuperación, monitoreo y pruebas de integridad.
+8. Activar y supervisar los workflows de GitHub Actions.
 
-## 2. Arquitectura
+## 3. Fuentes temporales
 
-| Componente | Responsabilidad |
+Se investigarán fuentes de distintas categorías, priorizando diversidad, independencia, documentación y acceso automatizable.
+
+| Categoría | Ejemplos por investigar | Método de acceso posible |
+|---|---|---|
+| Institutos nacionales de metrología | NIST, USNO, PTB, NPL y otros | NTP, servicios web o publicaciones oficiales |
+| Infraestructura NTP | NTP Pool y servidores públicos identificados | Protocolo NTP |
+| Servicios de tiempo por Internet | APIs y servicios públicos | HTTPS/API |
+| Sistemas GNSS | GPS, Galileo, GLONASS y BeiDou | Receptor GNSS o proveedor intermediario documentado |
+| Infraestructura del repositorio | Metadatos de GitHub y ejecuciones | API de GitHub; no equivalen a una referencia UTC independiente |
+
+La lista es inicial: no implica que todos los servicios estén conectados ni que todos permitan acceso directo desde un runner de GitHub.
+
+**Distinciones técnicas:** UTC es una escala de tiempo; NTP es un protocolo de sincronización; GPS y otros GNSS son sistemas de navegación que también proporcionan referencias temporales. No deben tratarse como fuentes equivalentes. Un runner hospedado por GitHub no dispone por defecto de un receptor GNSS físico.
+
+Cada fuente deberá documentar su identificador, operador, método de consulta, escala temporal, formato, unidades, límites, condiciones de uso y limitaciones. La precisión o incertidumbre solo se registrará cuando la fuente o el método permitan justificarla.
+
+## 4. Arquitectura objetivo del repositorio
+
+```text
+/
+├── README.md
+├── chain time/
+│   ├── genesis_block.json
+│   ├── blocks/
+│   ├── chain_index.json
+│   └── chain_status.json
+├── time_sources/
+│   ├── ntp/
+│   ├── institutional/
+│   ├── api/
+│   ├── satellite/
+│   ├── distributed/
+│   └── source_registry.json
+├── block_engine/
+│   ├── collector.py
+│   ├── normalizer.py
+│   ├── validator.py
+│   ├── generator.py
+│   ├── hash_manager.py
+│   └── chain_manager.py
+├── recovery/
+│   ├── gap_detector.py
+│   ├── recovery_engine.py
+│   └── integrity_check.py
+├── monitoring/
+│   ├── health_check.py
+│   └── execution_report.py
+├── schemas/
+│   ├── genesis_schema.json
+│   ├── block_schema.json
+│   └── registry_schema.json
+├── tests/
+├── config/
+│   └── settings.json
+├── requirements.txt
+└── .github/
+    └── workflows/
+        ├── time_chain.yml
+        ├── recovery.yml
+        └── integrity.yml
+```
+
+Esta es la estructura objetivo; los módulos y workflows se incorporarán por etapas y no se considerarán funcionales antes de probarse.
+
+## 5. Registro de fuentes
+
+`time_sources/source_registry.json` será el catálogo central. Cada fuente incluirá, como mínimo:
+
+- Identificador estable, nombre, categoría y operador.
+- Protocolo y conector correspondiente.
+- Dirección o parámetros públicos de consulta, cuando aplique.
+- Escala temporal, formato y unidades.
+- Estado habilitado/deshabilitado.
+- Documentación, límites, requisitos y condiciones de uso.
+- Método de interpretación de precisión/incertidumbre, si existe.
+
+Añadir una fuente no deberá exigir modificar el motor central: se implementará y probará su conector y se registrará conforme al esquema.
+
+## 6. Bloque Génesis y bloques ordinarios
+
+El Bloque Génesis establece la identidad y las reglas iniciales de Time Chain. Registrará la versión del protocolo y del esquema, el algoritmo de hash y las referencias iniciales al catálogo de fuentes. Tras inicializarse, se tratará como inmutable; cualquier modificación deberá detectarse y documentarse.
+
+Todos los bloques ordinarios usarán un mismo esquema JSON. El generador rellenará ese machote con los resultados del ciclo.
+
+Campos previstos:
+
+- Identidad de cadena y versión de esquema.
+- Identificador secuencial y/o identificador único del bloque.
+- Inicio y final reales de la recopilación, expresados en UTC.
+- Momento de creación del archivo.
+- Resultado individual de cada fuente.
+- Estado de cada consulta y detalle de errores, cuando existan.
+- Hash del bloque anterior y hash del bloque actual.
+
+Cada resultado distinguirá el instante informado por la fuente del instante en que se realizó la consulta. No se inventarán marcas temporales, precisión, incertidumbre ni datos faltantes.
+
+Si una fuente falla, las demás consultas continuarán. El bloque registrará expresamente las fuentes no disponibles, las respuestas inválidas o las consultas no realizadas. La política para un ciclo en el que fallen todas las fuentes deberá definirse antes de producción; nunca se fabricarán datos para completar un bloque.
+
+## 7. Integridad y encadenamiento
+
+La propuesta inicial es SHA-256, calculado sobre una representación JSON canónica y determinista.
+
+Cada bloque incluirá el hash del bloque anterior. El verificador comprobará:
+
+1. Validez JSON y conformidad con el esquema.
+2. Unicidad y secuencia de identificadores.
+3. Correspondencia entre contenido y hash calculado.
+4. Continuidad del campo `previous_hash`.
+5. Correspondencia del índice con los bloques almacenados.
+6. Integridad del Bloque Génesis.
+
+**Límite de seguridad:** una cadena de hashes permite detectar alteraciones cuando existe una referencia confiable del historial. Por sí sola no impide que alguien con permisos suficientes reescriba todos los bloques y recalcule los hashes. Se evaluarán firmas digitales, protección de ramas y anclajes externos independientes para fortalecer la evidencia contra manipulaciones.
+
+## 8. Automatización con GitHub Actions
+
+La frecuencia objetivo es una ejecución programada cada cinco minutos mediante cron. También se prevé ejecución manual para pruebas y mantenimiento.
+
+El workflow deberá:
+
+1. Obtener el repositorio y el historial necesario.
+2. Instalar una versión fijada de Python y sus dependencias.
+3. Validar configuración y registro de fuentes.
+4. Consultar y normalizar las fuentes habilitadas.
+5. Generar el bloque con el esquema aprobado.
+6. Verificar hashes y continuidad.
+7. Guardar el bloque y actualizar el índice/estado.
+8. Confirmar los cambios en Git cuando corresponda.
+
+Se configurarán permisos mínimos, incluidos los necesarios para escribir contenido, y control de concurrencia para evitar escrituras incompatibles. Las acciones y dependencias de terceros deberán fijarse a versiones revisadas; para producción se recomienda fijar las GitHub Actions a SHA completos y actualizarlos de forma controlada.
+
+### Limitaciones de la programación
+
+GitHub Actions admite una programación de cinco minutos, pero **no garantiza que cada ejecución comience exactamente cada cinco minutos**. Las ejecuciones programadas pueden retrasarse o no iniciarse en determinadas circunstancias. Los workflows programados se ejecutan desde la rama predeterminada y los repositorios públicos pueden estar sujetos a desactivación de programaciones tras períodos prolongados de inactividad.
+
+Por ello, Time Chain registrará el instante real de cada ejecución. No afirmará que se obtuvo una observación en un período en el que no hubo consulta.
+
+## 9. Recuperación y continuidad
+
+El sistema distinguirá entre:
+
+- **Ejecución normal:** se consultaron las fuentes y se generó el bloque.
+- **Fuente no disponible:** se registró el fallo de esa fuente y se continuó con las demás.
+- **Ejecución fallida:** no se pudo completar o guardar el bloque.
+- **Intervalo sin observación:** no existe una recopilación contemporánea para ese período.
+- **Recuperación:** se documentó el incidente o se hizo una consulta nueva, conservando su instante real.
+
+La recuperación nunca fabricará datos históricos ni presentará una consulta tardía como si hubiera ocurrido cinco minutos antes. Los intervalos no observados quedarán explícitos en el estado de la cadena.
+
+En una fase posterior podrá añadirse un supervisor externo independiente para detectar workflows que no se ejecutaron y solicitar una nueva ejecución. Un workflow dentro de GitHub no puede garantizar por sí solo que la plataforma lo inicie cuando su programador no lo hace.
+
+## 10. Pruebas y criterios de aceptación
+
+Layer 1 no se considerará operativa hasta verificar:
+
+- Conectores probados individualmente.
+- Respuestas normalizadas y trazables.
+- Fallo de una fuente sin detener las demás.
+- Bloques JSON válidos y conformes con el esquema.
+- Identificadores únicos y control de duplicados.
+- Hashes reproducibles y encadenamiento correcto.
+- Detección de alteraciones.
+- Escritura automática en el repositorio.
+- Ejecuciones programadas y manuales comprobadas.
+- Detección y documentación de intervalos faltantes.
+- Recuperación ante errores de red, fuentes y escritura.
+- Supervisión de ejecuciones y registro de fallos.
+
+## 11. Roadmap
+
+| Fase | Resultado esperado |
 |---|---|
-| time_sources/source_registry.json | Catálogo de fuentes, endpoints, protocolo y habilitación |
-| chain time/block_template.json | Machote común de los bloques |
-| schemas/block_schema.json | Contrato JSON Schema Draft 2020-12 |
-| block_engine/generate_block.py | Consulta NTP, construye, valida y guarda un bloque |
-| chain time/blocks/ | Archivos JSON de bloques generados |
-| chain time/chain_status.json | Último bloque conocido, conteo y siguiente slot nominal |
-| monitoring/schedule_status.py | Actualiza heartbeat y estado de programación |
-| .github/workflows/build-one-block.yml | Generador programado, manual y handoff |
-| .github/workflows/time-chain-watchdog.yml | Detecta retrasos y solicita recuperación |
-| .github/workflows/deploy-explorer.yml | Publica docs/ en GitHub Pages |
-| docs/ | Documentación y archivos del explorador |
+| 1. Investigación | Inventario documentado de fuentes |
+| 2. Conectores | Consultas automatizadas y pruebas |
+| 3. Registro | Catálogo extensible de fuentes |
+| 4. Génesis y esquema | Identidad y machote JSON |
+| 5. Motor | Recopilación y generación de bloques |
+| 6. Integridad | Hashes y verificación de cadena |
+| 7. Automatización | GitHub Actions con frecuencia objetivo de cinco minutos |
+| 8. Recuperación | Detección de fallos e intervalos sin observación |
+| 9. Validación | Pruebas integrales y operación supervisada |
 
-La tabla identifica rutas relevantes presentes en el repositorio; no implica que todos los módulos de arquitecturas conceptuales anteriores ya existan.
+## 12. Alcance de Layer 1
 
-## 3. Fuentes de tiempo
+Este repositorio desarrolla exclusivamente **Layer 1 — Time Chain**: recopilación de fuentes temporales, normalización, generación de bloques JSON, encadenamiento criptográfico, almacenamiento y automatización.
 
-El generador actual consulta NTP sobre UDP. No consulta automáticamente todas las categorías de fuentes mencionadas en ideas anteriores. Solo procesa entradas del registro que cumplan ambas condiciones:
+No incluye otras capas ni aplicaciones ajenas a esta infraestructura.
 
-- enabled: true
-- El campo protocol comienza por NTP.
+## 13. Principio rector
 
-Para cada endpoint registra, cuando la respuesta es válida, identificador y nombre, operador, categoría, endpoint, hora real de consulta, timestamp reportado por el servidor, RTT, offset estimado, stratum, leap indicator y SHA-256 del paquete recibido. Los errores incluyen código y mensaje.
+**Primero obtener y validar las fuentes de tiempo. Después definir el formato común. Finalmente automatizar la generación de bloques.**
 
-El reloj del runner de GitHub Actions se utiliza como referencia local para estimar el offset. RTT y offset son mediciones de red/host y no equivalen a una certificación metrológica de exactitud. NTP es un protocolo de sincronización; UTC es una escala de tiempo. No se debe afirmar que se consultó una fuente si la ejecución no la consultó realmente.
-
-## 4. Cómo se genera un bloque
-
-Punto de entrada: block_engine/generate_block.py.
-
-1. **Lectura:** carga plantilla, registro y esquema.
-2. **Selección:** reúne endpoints NTP habilitados.
-3. **Historial:** identifica el bloque anterior y obtiene hash y secuencia.
-4. **Consulta:** envía una solicitud NTP con timeout; valida tamaño, modo, timestamp de origen y stratum.
-5. **Resultados:** cada endpoint queda como success o failed.
-6. **No-fabricación:** si no hay respuesta válida, finaliza con error y no escribe bloque.
-7. **Construcción:** asigna secuencia, ID, tiempos, entorno y resultados.
-8. **Validación:** valida el objeto con schemas/block_schema.json.
-9. **Hash:** calcula SHA-256 sobre la representación RFC 8785/JCS con chain_integrity.block_hash temporalmente en null.
-10. **Persistencia:** escribe el JSON en chain time/blocks/.
-
-El generador ejecuta un solo ciclo. La programación y los reintentos pertenecen a GitHub Actions.
-
-## 5. Estructura e integridad
-
-El esquema oficial está en schemas/block_schema.json y el machote en chain time/block_template.json. Los grupos principales son:
-
-- chain: identidad de cadena y versiones.
-- block: ID, secuencia, ciclo y slot programado si se conoce.
-- collection: inicio, fin, creación, intervalo nominal, duración, entorno y referencia del reloj.
-- time_sources: observaciones individuales.
-- collection_status: complete, partial o no_valid_sources.
-- validation: validez del esquema y contadores.
-- chain_integrity: hash anterior, algoritmo, canonicalización y hash actual.
-
-### Encadenamiento
-
-El algoritmo es SHA-256 y la canonicalización RFC 8785 (JCS). Para calcular el hash actual, el generador coloca temporalmente block_hash en null, canonicaliza el objeto y calcula SHA-256. El bloque nuevo contiene el hash del bloque anterior.
-
-Un hash enlazado ayuda a detectar cambios cuando se compara con una referencia confiable. No es por sí solo una garantía absoluta contra reescrituras: quien pueda reemplazar toda la historia podría recalcular una cadena nueva. La protección adicional requiere controles de acceso, protección de rama, firmas o anclajes externos.
-
-Los bloques confirmados no deben editarse retroactivamente. Una corrección debe registrarse como un evento nuevo que haga referencia al bloque afectado.
-
-## 6. Automatización y recuperación
-
-### Generador
-
-Archivo: .github/workflows/build-one-block.yml.
-
-- Schedule: 2-59/5 * * * * en UTC, un slot nominal cada cinco minutos desplazado al minuto 2.
-- Push filtrado: cambios en rutas específicas de configuración y generador.
-- Manual: workflow_dispatch.
-- Handoff: después de guardar un bloque, solicita el despliegue del explorador y programa un dispatch del siguiente bloque tras esperar hasta completar aproximadamente cinco minutos.
-- Reintentos: hasta tres intentos, con pausas de 15 segundos.
-- Concurrencia: grupo time-chain-block-writer, sin cancelar el proceso anterior.
-- Permisos: contents: write y actions: write para persistir y solicitar workflows.
-
-El guard del handoff consulta chain_status.json y evita generar demasiado pronto cuando puede calcular la antigüedad del último bloque.
-
-### Heartbeat
-
-monitoring/schedule_status.py actualiza chain time/chain_status.json con el momento real, cron, intervalo, siguiente slot nominal, último bloque y conteo. El siguiente slot es una referencia de calendario, no una promesa de que GitHub iniciará la ejecución en ese instante.
-
-### Watchdog
-
-Archivo: .github/workflows/time-chain-watchdog.yml.
-
-El watchdog se programa con el mismo cron nominal y admite ejecución manual. Lee chain_status.json, considera atrasada la cadena cuando el último bloque supera 420 segundos o no puede determinarse y revisa si ya hay un workflow de generación activo. Si no hay uno activo, solicita un dispatch de build-one-block.yml.
-
-El watchdog puede solicitar recuperación; no puede obligar a GitHub a ejecutar una tarea ni sustituir supervisión externa. Un fallo del propio servicio de Actions también puede impedir la recuperación.
-
-### Límites de programación
-
-Los eventos programados pueden retrasarse o no ejecutarse exactamente en el minuto previsto. Por eso Time Chain registra tiempos reales, mantiene un heartbeat y tiene un watchdog. La cuenta regresiva del próximo slot es nominal, no una garantía de ejecución exacta. Revisar ejecuciones reales en Actions y chain_status.json.
-
-## 7. Explorador y GitHub Pages
-
-El workflow .github/workflows/deploy-explorer.yml se activa por cambios en docs/**, cambios en bloques o ejecución manual. Configura GitHub Pages, empaqueta docs/ y publica el sitio.
-
-El generador también solicita explícitamente el workflow de despliegue después de confirmar un bloque, ya que un push realizado con GITHUB_TOKEN no necesariamente inicia otros workflows mediante el evento push.
-
-El explorador es la capa de consulta visual. La generación y la integridad de los bloques no dependen de que el despliegue visual haya terminado.
-
-## 8. Mempool Calendar — fase futura
-
-Mempool Calendar es una ampliación planificada, no implementada en el generador actual. Su objetivo es ofrecer una ventana de escritura donde el usuario pueda redactar o pegar información, adjuntar archivos y asignar cada entrada al siguiente bloque, a un número de bloque o a una fecha futura.
-
-Flujo previsto:
-1. La ventana crea una entrada pendiente con ID único.
-2. Se guardan contenido o referencia, metadatos, fecha de recepción y destino.
-3. Un validador comprueba que la entrada está completa y que el destino es válido.
-4. La entrada espera hasta que exista el bloque destino.
-5. El generador futuro incorpora al bloque ID, hash, metadatos mínimos y referencia durable.
-6. Tras verificar commit y bloque, la entrada pasa a procesada; se conserva historial y no se elimina antes de confirmar.
-
-Los archivos grandes no deberían incrustarse directamente en cada bloque. Se recomienda conservarlos en almacenamiento persistente y registrar hashes y referencias. Un hash permite comprobar integridad, pero no garantiza disponibilidad futura.
-
-La especificación conceptual está en docs/MEMPOOL_CALENDAR.md. No se debe presentar esta función como activa hasta implementar el editor, persistencia, consumidor, esquema y pruebas.
-
-## 9. Ejecución manual
-
-Requisitos: Python 3.12, dependencias de requirements.txt, al menos un endpoint NTP habilitado y accesible por UDP/123.
-
-Desde la raíz del repositorio:
-
-    python -m pip install -r requirements.txt
-    python block_engine/generate_block.py
-
-El comando genera un solo bloque si al menos una fuente habilitada responde válidamente. La conectividad UDP depende de la red local.
-
-Desde GitHub:
-1. Abrir Actions.
-2. Seleccionar Build one Time Chain block.
-3. Usar Run workflow para una ejecución manual normal.
-4. Revisar consulta, validación, commit y dispatch.
-5. Confirmar archivo nuevo en chain time/blocks/ y actualización de chain_status.json.
-6. Revisar que Deploy Time Chain Explorer finalice correctamente.
-
-No usar el input interno chain_handoff como sustituto de la ejecución manual normal.
-
-## 10. Seguridad y límites
-
-- No guardar tokens, claves ni secretos en bloques, archivos versionados o logs.
-- Mantener permisos mínimos y proteger main.
-- Revisar y actualizar de forma controlada las versiones de acciones de terceros.
-- Evitar escritores concurrentes y no usar force-push para resolver conflictos.
-- No crear bloques sin datos NTP válidos.
-- Distinguir observación de fuente, consulta y creación del archivo.
-- No convertir una consulta tardía en una observación histórica.
-- Registrar fallos e intervalos sin observación; no inventar datos.
-- Verificar hashes antes de considerar confiable una secuencia.
-- Confirmar la operación mediante ejecuciones reales, commits y estado publicado; un YAML por sí solo no prueba que el cron se ejecutó.
-
-## 11. Documentación
-
-- [Arquitectura y funcionamiento detallado](docs/ARQUITECTURA_Y_FUNCIONAMIENTO.md)
-- [Automatización, watchdog y recuperación](docs/AUTOMATIZACION_RECUPERACION.md)
-- [Génesis, esquema y formato de bloques](docs/FORMATO_BLOQUES_Y_GENESIS.md)
-- [Especificación futura de Mempool Calendar](docs/MEMPOOL_CALENDAR.md)
-- [Workflow del generador](.github/workflows/build-one-block.yml)
-- [Workflow del watchdog](.github/workflows/time-chain-watchdog.yml)
-- [Workflow de GitHub Pages](.github/workflows/deploy-explorer.yml)
+La prioridad de Time Chain es conservar información temporal trazable y verificable, siendo honesta respecto de su origen, precisión, disponibilidad y momento real de recopilación.
 
 ---
 
-**Protocolo:** TIME_CHAIN  
-**Esquema:** 1.0.0  
-**Intervalo nominal:** 300 segundos  
-**Fuente implementada actualmente:** NTP/UDP  
-**Hash:** SHA-256 sobre RFC 8785/JCS  
-**Automatización:** GitHub Actions  
-**Mempool Calendar:** planificada, pendiente de implementación
+**Estado:** especificación inicial.  
+**Frecuencia objetivo:** 5 minutos.  
+**Formato de registro:** JSON.  
+**Automatización prevista:** GitHub Actions.  
+**Integridad prevista:** SHA-256 y encadenamiento de hashes.
+
+
+## Machote oficial de bloques
+
+El formato único de los bloques está definido en [`chain time/block_template.json`](chain%20time/block_template.json). Un ejemplo poblado, con la procedencia y los datos no consultados claramente identificados, está disponible en [`chain time/examples/example_block_000001.json`](chain%20time/examples/example_block_000001.json). La especificación y las reglas de uso se documentan en [`docs/FORMATO_BLOQUES_Y_GENESIS.md`](docs/FORMATO_BLOQUES_Y_GENESIS.md).
+
+El ejemplo no es un bloque confirmado ni demuestra conectividad NTP desde GitHub Actions. Los servidores externos que no se consultaron aparecen con estado `not_queried`; los hashes quedan pendientes hasta que exista un generador probado.
+
+
+## Validación y generación inicial de bloques
+
+El contrato de datos se encuentra en [`schemas/block_schema.json`](schemas/block_schema.json). El generador de un bloque está en [`block_engine/generate_block.py`](block_engine/generate_block.py), con dependencias fijadas en [`requirements.txt`](requirements.txt). Para una ejecución manual controlada se añadió [`build-one-block.yml`](.github/workflows/build-one-block.yml).
+
+El generador solo consulta fuentes NTP aprobadas con `enabled: true`; si ninguna está habilitada, se detiene para evitar bloques vacíos. La generación automática cada cinco minutos aún no está activada.
