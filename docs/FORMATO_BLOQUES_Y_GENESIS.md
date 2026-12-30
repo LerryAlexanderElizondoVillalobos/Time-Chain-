@@ -1,78 +1,98 @@
 # Bloque Génesis y formato de bloques JSON
 
 ## Propósito
-
-Definir el contrato de datos que utiliza el generador actual. El machote y el esquema deben evolucionar juntos y cada bloque debe validarse antes de escribirse.
-
-## Archivos oficiales
-
-- Machote: chain time/block_template.json.
-- JSON Schema: schemas/block_schema.json (Draft 2020-12).
-- Generador: block_engine/generate_block.py.
-
-Los ejemplos ilustrativos no deben confundirse con bloques confirmados.
+Definir un contrato estable para el Génesis y todos los bloques posteriores. El generador rellena la misma plantilla en cada ciclo.
 
 ## Bloque Génesis
+Ruta: chain time/genesis_block.json.
+Debe registrar chain_id, nombre y versión de protocolo, versión de esquema, inicialización y procedencia, política de intervalos, algoritmo y canonicalización, hash inicial y snapshot/hash del registro inicial de fuentes. El Génesis se considera inmutable y su hash se conserva también fuera del propio archivo.
 
-El Génesis representa el punto inicial de confianza de la cadena. La documentación de protocolo prevé que identifique cadena, versión de protocolo y esquema, política de tiempo, algoritmo de hash y estado inicial de fuentes. La existencia y el contenido de un archivo Génesis deben comprobarse en el repositorio antes de afirmar que está inicializado o verificado. No se debe inventar un hash Génesis.
+## Ejemplo ilustrativo
+Los valores siguientes son marcadores, no mediciones reales.
+~~~json
+{
+  "chain_id": "TIME_CHAIN",
+  "protocol_version": "0.1.0",
+  "schema_version": "1.0.0",
+  "block_id": "BLOCK_000001",
+  "sequence": 1,
+  "cycle_id": "2026-12-29T22:00:00Z",
+  "collection": {
+    "started_at_utc": "2026-12-29T22:00:02Z",
+    "finished_at_utc": "2026-12-29T22:00:04Z",
+    "created_at_utc": "2026-12-29T22:00:04Z",
+    "scheduled_interval_seconds": 300
+  },
+  "time_sources": [
+    {
+      "source_id": "EXAMPLE_SOURCE",
+      "connector_version": "0.1.0",
+      "protocol": "NTP",
+      "status": "success",
+      "source_timestamp": "2026-12-29T22:00:03Z",
+      "source_time_scale": "UTC",
+      "queried_at_utc": "2026-12-29T22:00:02Z",
+      "response_time_ms": 35,
+      "uncertainty": {
+        "value": null,
+        "unit": "ms",
+        "method": null
+      },
+      "raw_response_digest": "PLACEHOLDER",
+      "error": null
+    }
+  ],
+  "collection_status": "partial",
+  "previous_hash": "GENESIS_HASH",
+  "hash_algorithm": "SHA-256",
+  "block_hash": "CALCULATED_HASH"
+}
+~~~
 
-El generador actual lee los bloques JSON presentes en chain time/blocks/ para determinar el bloque anterior. Si no encuentra bloques, comienza la secuencia en cero y previous_hash queda en null. Por tanto, la inicialización del Génesis como ancla externa requiere un paso explícito y verificación independiente.
-
-## Estructura del bloque actual
-
-El esquema exige estos grupos:
-
-- chain: chain_id, protocol_version, schema_version.
-- block: block_id, sequence, cycle_id, scheduled_at_utc.
-- collection: started_at_utc, finished_at_utc, created_at_utc, scheduled_interval_seconds, duration_ms, execution_environment, clock_reference.
-- time_sources: un objeto por endpoint, con identidad, protocolo, endpoint, estado, tiempos, métricas NTP, digest del paquete y error.
+## Semántica
+- source_timestamp: instante declarado por la fuente.
+- queried_at_utc: instante real de consulta.
+- started_at_utc y finished_at_utc: ventana de recopilación.
+- cycle_id: intervalo lógico, no sustituye el instante real.
+- response_time_ms: duración monotónica.
+- uncertainty: null si no existe método sustentado.
 - collection_status: complete, partial o no_valid_sources.
-- validation: validez del esquema, contadores y hora de validación.
-- chain_integrity: previous_hash, hash_algorithm, canonicalization, block_hash.
+- previous_hash: hash del bloque previo o referencia al Génesis.
+- block_hash: hash del objeto canónico sin el propio campo.
 
-Los nombres y tipos definitivos están en schemas/block_schema.json; ese archivo prevalece sobre ejemplos antiguos que describan otro formato.
+## Estados de fuente
+success, timeout, unavailable, invalid_response, not_queried, error.
 
-## Semántica temporal
-
-- queried_at_utc: instante real en que el generador consulta el endpoint.
-- source_timestamp_utc: timestamp de transmisión reportado por la respuesta NTP.
-- started_at_utc y finished_at_utc: límites reales de recopilación.
-- created_at_utc: instante de creación del registro.
-- cycle_id: identificador temporal basado en el inicio real del ciclo.
-- scheduled_at_utc: puede ser null; no se debe inventar el instante programado.
-
-El reloj del runner se utiliza como referencia local para estimar offset. RTT y offset dependen de red y reloj local; no son certificación metrológica.
-
-## Estados
-
-Cada endpoint queda como success, failed o not_queried según el esquema actual. Los errores se registran con tipo y mensaje cuando están disponibles.
-
-El bloque es:
-- complete: todos los endpoints consultados tuvieron éxito.
-- partial: al menos uno tuvo éxito y otro falló.
-- No se escribe un bloque cuando ninguna fuente NTP válida responde.
-
-## Canonicalización y hash
-
-- Algoritmo: SHA-256.
-- Canonicalización: RFC 8785 (JCS).
-- Antes de calcular, el generador establece chain_integrity.block_hash en null.
-- previous_hash contiene el hash del bloque anterior, si existe.
-- El hash calculado se escribe en chain_integrity.block_hash.
-
-La verificación independiente debe canonicalizar el mismo objeto y comparar el digest. Un hash encadenado no evita por sí solo una reescritura completa de la historia por un actor con acceso de escritura.
+## Canonicalización
+Fijar una regla determinista, recomendación RFC 8785 o implementación equivalente probada. Definir UTF-8, orden de claves, números y Unicode. Construir el objeto sin block_hash, canonicalizar, calcular SHA-256 e insertar el resultado. Verificar con el mismo procedimiento.
 
 ## Secuencia y correcciones
+Un ciclo lógico solo puede confirmarse una vez. No editar bloques confirmados. Correcciones posteriores deben ser eventos separados que referencien el bloque afectado y expliquen la razón.
 
-Los bloques confirmados deben tratarse como inmutables. Una corrección o anotación posterior debe ser una nueva entrada que haga referencia al bloque afectado. No editar archivos históricos para ocultar o reemplazar una observación.
+## Esquemas
+Crear JSON Schema para Génesis, bloque, registro de fuentes, índice y estado. Versionar semánticamente. Cambios incompatibles requieren nueva versión y transición documentada.
 
-## Evolución del esquema
+## Archivos oficiales del machote y ejemplo
 
-Cualquier cambio requiere:
-1. Actualizar JSON Schema.
-2. Actualizar machote.
-3. Actualizar generador y pruebas.
-4. Documentar compatibilidad y versión.
-5. Validar ejemplos y bloques de prueba antes de desplegar.
+- Machote permanente: [`chain time/block_template.json`](../chain%20time/block_template.json).
+- Ejemplo poblado: [`chain time/examples/example_block_000001.json`](../chain%20time/examples/example_block_000001.json).
 
-Las entradas de Mempool Calendar no forman parte del esquema actual. Su modelo se define como propuesta en MEMPOOL_CALENDAR.md.
+El machote es el contrato estructural común. Cada bloque ordinario debe conservar exactamente sus grupos y nombres de campos; los valores se completan con los resultados de cada ejecución. Cuando un dato no se conoce, se registra como `null` y se explica mediante el estado o el campo de error correspondiente. No se permite sustituir un dato ausente por una estimación no identificada.
+
+El ejemplo incluido es una captura demostrativa basada en la marca temporal UTC proporcionada por la utilidad de hora de esta sesión. Esa marca no es una consulta NTP externa ni una fuente independiente apta para el consenso. NIST y Cloudflare aparecen explícitamente como `not_queried`: sus valores no se inventan y quedan pendientes de una ejecución real desde GitHub Actions. Por esta razón, el archivo se identifica como ejemplo y no como bloque confirmado de la cadena.
+
+Los campos `block_hash` y `previous_hash` permanecen en `null` en el ejemplo porque todavía no se ha ejecutado el motor de canonicalización y encadenamiento. Un bloque de producción no podrá publicarse como confirmado hasta validar el esquema, calcular SHA-256 sobre JSON canonicalizado (RFC 8785/JCS) y verificar el enlace con el bloque anterior.
+
+
+## 15. JSON Schema y motor inicial de bloques
+
+- Esquema de validación: `schemas/block_schema.json` (JSON Schema Draft 2020-12).
+- Generador de un bloque: `block_engine/generate_block.py`.
+- Dependencias fijadas: `requirements.txt` (`jsonschema` y `rfc8785`).
+- Workflow manual de generación: `.github/workflows/build-one-block.yml`.
+
+El generador consulta únicamente fuentes NTP con `enabled: true` en el registro. Para cada consulta guarda hora de consulta, hora transmitida por el servidor, RTT, offset estimado respecto al reloj del runner, estrato, LI y SHA-256 del paquete NTP recibido. La medición de offset depende del reloj local del runner y del trayecto de red; no debe interpretarse como exactitud metrológica certificada.
+
+El hash de bloque se calcula con SHA-256 sobre la representación JSON canonicalizada mediante RFC 8785/JCS, sustituyendo temporalmente `chain_integrity.block_hash` por `null`. El hash anterior se incorpora antes del cálculo. Los archivos se escriben secuencialmente en `chain time/blocks/`.
+
+**Protecciones:** el generador se detiene si no hay fuentes NTP aprobadas habilitadas; no crea bloques vacíos. El workflow de construcción es manual y no está programado cada cinco minutos. No activar el schedule hasta que las pruebas de red, validación, encadenamiento, concurrencia y recuperación hayan pasado.
