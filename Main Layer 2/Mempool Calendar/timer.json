@@ -5,12 +5,12 @@
   "duration_seconds": 600,
   "cycle_started_at_utc": "2026-12-31T06:10:00Z",
   "next_cycle_at_utc": "2026-12-31T06:20:00Z",
-  "updated_at_utc": "2026-12-31T06:18:52Z",
-  "remaining_seconds": 68,
-  "remaining_display": "01:08",
-  "phase": "WAITING_NEXT_CYCLE",
-  "active_block_id": null,
-  "build_window_started_at_utc": null,
-  "inclusion_cutoff_utc": null,
-  "execution_note": "Initial persisted snapshot. GitHub Actions recalculates this timestamp-derived countdown on each workflow invocation; it is not a continuously running second-by-second process."
+  "updated_at_utc": "2026-12-31T06:19:38Z",
+  "remaining_seconds": 22,
+  "remaining_display": "00:22",
+  "phase": "BUILD_WINDOW",
+  "active_block_id": "ML2-000000000001",
+  "build_window_started_at_utc": "2026-12-31T06:20:00Z",
+  "inclusion_cutoff_utc": "2026-12-31T06:25:00Z",
+  "execution_note": "Countdown is timestamp-derived and refreshed by GitHub Actions runs; it is not a continuously running process."
 }
