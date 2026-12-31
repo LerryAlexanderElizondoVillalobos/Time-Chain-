@@ -1,0 +1,301 @@
+{
+  "version": "1.0.0",
+  "modes": {
+    "student": {
+      "label": "Estudiante",
+      "description": "Entorno académico para investigación, aprendizaje y entregas.",
+      "directories": [
+        [
+          "00_GESTION",
+          "Plan de trabajo, calendario, objetivos y seguimiento."
+        ],
+        [
+          "01_INVESTIGACION/Referencias",
+          "Fuentes, bibliografía y material consultado."
+        ],
+        [
+          "01_INVESTIGACION/Notas",
+          "Apuntes, análisis y síntesis."
+        ],
+        [
+          "02_EJERCICIOS",
+          "Prácticas, ejercicios y pruebas."
+        ],
+        [
+          "03_PROYECTOS/Enunciado",
+          "Brief, rúbrica y alcance del proyecto."
+        ],
+        [
+          "03_PROYECTOS/Desarrollo",
+          "Borradores y desarrollo progresivo."
+        ],
+        [
+          "03_PROYECTOS/Entregas",
+          "Versiones presentadas y comprobantes."
+        ],
+        [
+          "04_REVISIONES",
+          "Comentarios, correcciones y retroalimentación."
+        ],
+        [
+          "05_PORTAFOLIO",
+          "Trabajos seleccionados y evidencias."
+        ]
+      ]
+    },
+    "client": {
+      "label": "Cliente",
+      "description": "Entorno de participación, decisiones y seguimiento del cliente.",
+      "directories": [
+        [
+          "00_INICIO_Y_GUIA",
+          "Orientación, alcance del espacio y canales de contacto."
+        ],
+        [
+          "01_CONTRATACION/Propuestas",
+          "Propuestas y ofertas recibidas."
+        ],
+        [
+          "01_CONTRATACION/Contratos",
+          "Contratos y anexos para revisión."
+        ],
+        [
+          "02_REQUERIMIENTOS/Brief",
+          "Necesidades, objetivos y prioridades."
+        ],
+        [
+          "02_REQUERIMIENTOS/Referencias",
+          "Imágenes, documentos y referencias aportadas."
+        ],
+        [
+          "03_ENTREGABLES/En_revision",
+          "Entregables pendientes de revisión."
+        ],
+        [
+          "03_ENTREGABLES/Aprobados",
+          "Entregables aceptados por el cliente."
+        ],
+        [
+          "04_DECISIONES_Y_APROBACIONES",
+          "Decisiones, autorizaciones y constancias."
+        ],
+        [
+          "05_COMUNICACIONES",
+          "Comunicaciones relevantes y minutas."
+        ],
+        [
+          "06_FACTURACION_Y_PAGOS",
+          "Facturas, comprobantes y estados de pago."
+        ]
+      ]
+    },
+    "architect": {
+      "label": "Arquitecto",
+      "description": "Entorno profesional para el desarrollo y control de servicios de arquitectura.",
+      "directories": [
+        [
+          "00_ADMINISTRACION/Alcance_y_honorarios",
+          "Alcance contratado, honorarios y condiciones."
+        ],
+        [
+          "00_ADMINISTRACION/Cronograma",
+          "Programa de trabajo y fechas de entrega."
+        ],
+        [
+          "01_INFORMACION_BASE/Levantamientos",
+          "Levantamientos, mediciones y registros del sitio."
+        ],
+        [
+          "01_INFORMACION_BASE/Estudios",
+          "Estudios, normativa y condicionantes."
+        ],
+        [
+          "02_DISENO/Conceptual",
+          "Exploración y diseño conceptual."
+        ],
+        [
+          "02_DISENO/Anteproyecto",
+          "Documentación de anteproyecto."
+        ],
+        [
+          "02_DISENO/Desarrollo",
+          "Desarrollo técnico del diseño."
+        ],
+        [
+          "03_DOCUMENTACION/Planos",
+          "Planos y archivos de dibujo."
+        ],
+        [
+          "03_DOCUMENTACION/Modelos",
+          "Modelos y archivos digitales."
+        ],
+        [
+          "03_DOCUMENTACION/Especificaciones",
+          "Especificaciones y detalles."
+        ],
+        [
+          "04_REVISIONES/Internas",
+          "Revisiones del equipo profesional."
+        ],
+        [
+          "04_REVISIONES/Cliente",
+          "Observaciones y ciclos de revisión del cliente."
+        ],
+        [
+          "05_ENTREGAS/Emitidas",
+          "Entregas formales y sus registros."
+        ],
+        [
+          "05_ENTREGAS/Aprobadas",
+          "Versiones aprobadas."
+        ]
+      ]
+    },
+    "project_manager": {
+      "label": "Administrador de proyecto",
+      "description": "Entorno para coordinación, planificación, costos y control de riesgos.",
+      "directories": [
+        [
+          "00_GOBERNANZA",
+          "Roles, matriz de responsabilidades y reglas del proyecto."
+        ],
+        [
+          "01_PLANIFICACION/Cronograma",
+          "Línea base y actualizaciones del cronograma."
+        ],
+        [
+          "01_PLANIFICACION/Hitos",
+          "Hitos y criterios de cumplimiento."
+        ],
+        [
+          "02_COSTOS/Presupuesto",
+          "Presupuesto y estimaciones."
+        ],
+        [
+          "02_COSTOS/Control",
+          "Seguimiento de costos y variaciones."
+        ],
+        [
+          "03_RIESGOS",
+          "Registro y tratamiento de riesgos."
+        ],
+        [
+          "04_COMPRAS_Y_CONTRATOS",
+          "Adquisiciones, ofertas y contratos."
+        ],
+        [
+          "05_SEGUIMIENTO/Informes",
+          "Informes de avance."
+        ],
+        [
+          "05_SEGUIMIENTO/Actas",
+          "Actas y acuerdos."
+        ],
+        [
+          "06_CAMBIOS",
+          "Solicitudes, evaluaciones y decisiones de cambio."
+        ],
+        [
+          "07_CIERRE",
+          "Cierre, lecciones aprendidas y archivo."
+        ]
+      ]
+    },
+    "legal_advisor": {
+      "label": "Asesor legal",
+      "description": "Entorno para revisión jurídica, contratos y trazabilidad de observaciones.",
+      "directories": [
+        [
+          "00_INSTRUCCIONES_Y_ALCANCE",
+          "Solicitud de revisión, alcance y preguntas."
+        ],
+        [
+          "01_DOCUMENTOS_RECIBIDOS",
+          "Documentos y antecedentes recibidos."
+        ],
+        [
+          "02_CONTRATOS/Borradores",
+          "Borradores sujetos a revisión."
+        ],
+        [
+          "02_CONTRATOS/Versiones_comparadas",
+          "Versiones y comparaciones."
+        ],
+        [
+          "03_ANALISIS_LEGAL",
+          "Análisis, criterios y memorandos."
+        ],
+        [
+          "04_OBSERVACIONES",
+          "Observaciones y propuestas de redacción."
+        ],
+        [
+          "05_VERSIONES_PARA_APROBACION",
+          "Versiones listas para decisión."
+        ],
+        [
+          "06_DOCUMENTOS_FIRMADOS",
+          "Documentos firmados y constancias."
+        ],
+        [
+          "07_REFERENCIAS_NORMATIVAS",
+          "Legislación, jurisprudencia y fuentes."
+        ]
+      ]
+    },
+    "constructor": {
+      "label": "Constructor",
+      "description": "Entorno de ejecución, coordinación en obra y control de calidad.",
+      "directories": [
+        [
+          "00_ADMINISTRACION/Contratos_y_alcance",
+          "Contratos, alcance y responsabilidades."
+        ],
+        [
+          "01_DOCUMENTACION_VIGENTE/Planos",
+          "Planos vigentes para ejecución."
+        ],
+        [
+          "01_DOCUMENTACION_VIGENTE/Especificaciones",
+          "Especificaciones y detalles vigentes."
+        ],
+        [
+          "02_PLANIFICACION/Programa_de_obra",
+          "Programa y secuencia de trabajos."
+        ],
+        [
+          "02_PLANIFICACION/Recursos",
+          "Personal, equipos y recursos."
+        ],
+        [
+          "03_EJECUCION/Ordenes_de_trabajo",
+          "Órdenes e instrucciones de trabajo."
+        ],
+        [
+          "03_EJECUCION/Bitacora",
+          "Registros diarios y acontecimientos."
+        ],
+        [
+          "04_CALIDAD/Inspecciones",
+          "Inspecciones y listas de verificación."
+        ],
+        [
+          "04_CALIDAD/Ensayos",
+          "Ensayos, resultados y certificados."
+        ],
+        [
+          "05_INCIDENCIAS_Y_CAMBIOS",
+          "Incidencias, consultas y cambios."
+        ],
+        [
+          "06_AVANCES_Y_ENTREGAS",
+          "Avances, evidencias y entregas parciales."
+        ],
+        [
+          "07_CIERRE_Y_GARANTIAS",
+          "Cierre, pendientes y garantías."
+        ]
+      ]
+    }
+  }
+}
