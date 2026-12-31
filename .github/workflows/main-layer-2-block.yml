@@ -33,12 +33,50 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run continuous 10-minute Layer 2 cycle
+      - name: Open or resume the persisted Layer 2 block
         env:
-          LAYER2_CONTINUOUS_MODE: "true"
+          LAYER2_PHASE: ensure-open
         run: python layer2_engine/build_block.py
 
-      - name: Commit Layer 2 block and timer state
+      - name: Publish temporary block state to Mempool Calendar
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Main Layer 2/Mempool Calendar/temporary/current_block.json" "Main Layer 2/Mempool Calendar/timer.json"
+          if ! git diff --cached --quiet; then
+            git commit -m "Open or resume Main Layer 2 temporary block"
+            git push origin HEAD:main
+          fi
+
+      - name: Wait until the five-minute inclusion cutoff
+        shell: bash
+        run: |
+          python - <<'PY'
+          import datetime as dt, json, pathlib, time
+          path = pathlib.Path("Main Layer 2/Mempool Calendar/temporary/current_block.json")
+          state = json.loads(path.read_text())
+          active = state["active_block"]
+          cutoff = dt.datetime.fromisoformat(active["inclusion_cutoff_utc"].replace("Z", "+00:00"))
+          remaining = max(0, (cutoff - dt.datetime.now(dt.timezone.utc)).total_seconds())
+          print(f"Layer 2 build timer: waiting {remaining:.1f} seconds until freeze.")
+          time.sleep(remaining)
+          PY
+
+      - name: Refresh incoming requests from latest main before freeze
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          git checkout origin/main -- "Main Layer 2/Mempool Calendar/incoming"
+
+      - name: Freeze, hash and publish the Layer 2 block
+        env:
+          LAYER2_PHASE: close
+        run: python layer2_engine/build_block.py
+
+      - name: Commit finalized block, manifest and timer
         shell: bash
         run: |
           set -euo pipefail
@@ -46,23 +84,27 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "Main Layer 2/Mempool Calendar" "Main Layer 2/blocks" "Main Layer 2/hashpaper"
           if git diff --cached --quiet; then
-            echo "::error::No Layer 2 state or block changes were produced."
+            echo "::error::No finalized Layer 2 block or manifest changes were produced."
             exit 1
           fi
           git commit -m "Finalize Main Layer 2 ten-minute block"
-          for attempt in 1 2 3; do
-            if git push origin HEAD:main; then
-              echo "Layer 2 block and state published."
-              exit 0
-            fi
-            echo "::warning::Push rejected; refreshing main (attempt ${attempt}/3)."
-            git fetch --no-tags origin main
-            git reset --hard origin/main
-            echo "::error::Candidate discarded; next watchdog recovery will resume from persisted state."
-            exit 1
-          done
+          git push origin HEAD:main
 
-      - name: Dispatch the next Layer 2 cycle
+      - name: Wait until the full ten-minute cycle boundary
+        shell: bash
+        run: |
+          python - <<'PY'
+          import datetime as dt, json, pathlib, time
+          path = pathlib.Path("Main Layer 2/Mempool Calendar/temporary/current_block.json")
+          state = json.loads(path.read_text())
+          started = dt.datetime.fromisoformat(state["cycle_started_at_utc"].replace("Z", "+00:00"))
+          next_cycle = started + dt.timedelta(minutes=10)
+          remaining = max(0, (next_cycle - dt.datetime.now(dt.timezone.utc)).total_seconds())
+          print(f"Layer 2 cycle timer: waiting {remaining:.1f} seconds until next cycle.")
+          time.sleep(remaining)
+          PY
+
+      - name: Automatically dispatch the next Layer 2 block cycle
         if: success()
         uses: actions/github-script@v7
         with:
@@ -74,4 +116,4 @@ jobs:
               ref: 'main',
               inputs: { recovery: 'false' }
             });
-            core.notice('Next Layer 2 cycle dispatch accepted.');
+            core.notice('Next ten-minute Layer 2 cycle dispatch accepted.');
