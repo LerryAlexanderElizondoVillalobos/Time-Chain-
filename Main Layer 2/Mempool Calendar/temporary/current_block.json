@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "chain": "MAIN_LAYER_2",
+  "state": "IDLE",
+  "active_block": null,
+  "build_window": {
+    "duration_minutes": 5,
+    "started_at_utc": null,
+    "inclusion_cutoff_utc": null
+  },
+  "frozen_at_utc": null,
+  "note": "Initial placeholder. This file is not an active block and does not indicate that automation is operational."
+}
