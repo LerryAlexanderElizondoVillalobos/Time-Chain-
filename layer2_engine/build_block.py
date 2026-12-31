@@ -53,12 +53,16 @@ def update_countdown(clock):
     GitHub Actions cron is not a continuously running clock. This value is
     recomputed on every scheduled/event-driven invocation from UTC timestamps.
     """
-    minute = (clock.minute // 10) * 10
-    cycle_start = clock.replace(minute=minute, second=0, microsecond=0)
-    cycle_end = cycle_start + dt.timedelta(minutes=10)
-    remaining = max(0, int((cycle_end - clock).total_seconds() + 0.999))
     state = load(TEMP, {})
     active = state.get("active_block") if isinstance(state, dict) else None
+    started_value = (active or {}).get("window_started_at_utc") or state.get("cycle_started_at_utc")
+    if started_value:
+        cycle_start = dt.datetime.fromisoformat(started_value.replace("Z", "+00:00"))
+    else:
+        minute = (clock.minute // 10) * 10
+        cycle_start = clock.replace(minute=minute, second=0, microsecond=0)
+    cycle_end = cycle_start + dt.timedelta(minutes=10)
+    remaining = max(0, int((cycle_end - clock).total_seconds() + 0.999))
     if active and state.get("state") == "BUILDING":
         cutoff = dt.datetime.fromisoformat(active["inclusion_cutoff_utc"].replace("Z", "+00:00"))
         phase = "BUILD_WINDOW" if clock < cutoff else "CLOSING_DUE"
@@ -135,10 +139,11 @@ def open_block(clock):
     slot_start = clock.replace(minute=(clock.minute // 10) * 10, second=0, microsecond=0)
     # Use the current slot only while its 5-minute intake window is open.
     # If the run arrives at/after the cutoff, target the next 10-minute slot.
-    start = slot_start if clock < slot_start + dt.timedelta(minutes=5) else slot_start + dt.timedelta(minutes=10)
+    start = clock
     block_id = f"ML2-{seq:012d}"
     state = {
       "schema_version":"1.0.0","chain":"MAIN_LAYER_2","state":"BUILDING",
+      "cycle_started_at_utc":iso(start),
       "active_block":{
         "block_id":block_id,"block_number":seq,
         "window_started_at_utc":iso(start),
@@ -303,6 +308,22 @@ def run_continuous_cycle():
     print(f"Completed 10-minute Layer 2 cycle for {active['block_id']}.")
 
 def main():
+    phase_env=os.getenv("LAYER2_PHASE", "")
+    if phase_env == "ensure-open":
+        state=load(TEMP,None)
+        active=state.get("active_block") if isinstance(state,dict) else None
+        if state and state.get("state")=="BUILDING" and active:
+            print(f"Resuming active block {active[chr(98)+chr(108)+chr(111)+chr(99)+chr(107)+chr(95)+chr(105)+chr(100)]}")
+        else:
+            open_block(now())
+        update_countdown(now())
+        return
+    if phase_env in ("open","close"):
+        clock=now()
+        if phase_env=="open": open_block(clock)
+        else: close_block(clock)
+        update_countdown(now())
+        return
     if os.getenv("LAYER2_CONTINUOUS_MODE") == "true":
         run_continuous_cycle()
         return
