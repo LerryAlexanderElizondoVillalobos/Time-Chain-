@@ -313,7 +313,7 @@ def main():
         state=load(TEMP,None)
         active=state.get("active_block") if isinstance(state,dict) else None
         if state and state.get("state")=="BUILDING" and active:
-            print(f"Resuming active block {active[chr(98)+chr(108)+chr(111)+chr(99)+chr(107)+chr(95)+chr(105)+chr(100)]}")
+            print(f"Resuming active block {active.get('block_id')}")
         else:
             open_block(now())
         update_countdown(now())
