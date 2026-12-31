@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0.0",
+  "chain": "MAIN_LAYER_2",
+  "manifest_type": "FINALIZED_BLOCK_HASH_INDEX",
+  "hash_algorithm": "SHA-256",
+  "blocks": []
+}
