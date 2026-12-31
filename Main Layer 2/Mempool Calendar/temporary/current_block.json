@@ -1,21 +1,15 @@
 {
   "schema_version": "1.0.0",
   "chain": "MAIN_LAYER_2",
-  "state": "BUILDING",
+  "state": "CLOSED",
   "cycle_started_at_utc": "2026-12-31T07:10:37Z",
-  "active_block": {
-    "block_id": "ML2-000000000006",
-    "block_number": 6,
-    "window_started_at_utc": "2026-12-31T07:10:37Z",
-    "inclusion_cutoff_utc": "2026-12-31T07:15:37Z",
-    "events": []
-  },
+  "active_block": null,
   "build_window": {
     "duration_minutes": 5,
     "started_at_utc": "2026-12-31T07:10:37Z",
     "inclusion_cutoff_utc": "2026-12-31T07:15:37Z"
   },
-  "frozen_at_utc": null,
+  "frozen_at_utc": "2026-12-31T07:15:37Z",
   "note": "Temporary Layer 2 block. It is not finalized until the close phase succeeds.",
   "cycle_timer": {
     "schema_version": "1.0.0",
@@ -24,13 +18,15 @@
     "duration_seconds": 600,
     "cycle_started_at_utc": "2026-12-31T07:10:37Z",
     "next_cycle_at_utc": "2026-12-31T07:20:37Z",
-    "updated_at_utc": "2026-12-31T07:10:37Z",
-    "remaining_seconds": 600,
-    "remaining_display": "10:00",
-    "phase": "BUILD_WINDOW",
-    "active_block_id": "ML2-000000000006",
-    "build_window_started_at_utc": "2026-12-31T07:10:37Z",
-    "inclusion_cutoff_utc": "2026-12-31T07:15:37Z",
+    "updated_at_utc": "2026-12-31T07:15:37Z",
+    "remaining_seconds": 300,
+    "remaining_display": "05:00",
+    "phase": "WAITING_NEXT_CYCLE",
+    "active_block_id": null,
+    "build_window_started_at_utc": null,
+    "inclusion_cutoff_utc": null,
     "execution_note": "Countdown is timestamp-derived and refreshed by GitHub Actions runs; it is not a continuously running process."
-  }
+  },
+  "finalized_block_file": "../blocks/000000000006_ML2-000000000006.json",
+  "finalized_block_hash": "82fc07fe909a8a2fa481bdd1569dd79edccca6fdc10e45b3e254e752c60f142c"
 }
