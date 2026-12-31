@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "event_id": "MC-AUTH-000001",
+  "artifact_id": "MC-AUTH-000001",
+  "event_type": "AUTHORSHIP_DECLARATION_TIMESTAMP_REQUEST",
+  "chain": "MAIN_LAYER_2",
+  "title": "Declaración de autoría: Metodología Mempool Calendar y arquitectura operativa Main Layer 2",
+  "author": {
+    "display_name": "LAEV",
+    "identity_status": "DECLARED_NOT_INDEPENDENTLY_VERIFIED"
+  },
+  "artifact": {
+    "filename": "MC-AUTH-000001-declaracion-autoria.md",
+    "path": "Main Layer 2/Mempool Calendar/artifacts/MC-AUTH-000001-declaracion-autoria.md",
+    "media_type": "text/markdown",
+    "sha256": "71cc094bcd77d0f31ab18fb8f0efd7214f8bd7b9ad596e9710a502e1e5293483",
+    "byte_length": 4368,
+    "preserve_original": true
+  },
+  "received_at_utc": "2026-12-31T07:06:00Z",
+  "source": "Author declaration prepared at the author's request in ChatGPT; author label supplied as LAEV.",
+  "status": "received",
+  "validation_status": "pending",
+  "layer1_timestamp": {
+    "status": "pending",
+    "block_id": null,
+    "block_timestamp_utc": null,
+    "proof_reference": null
+  },
+  "layer2_registration": {
+    "status": "pending",
+    "block_id": null,
+    "block_hash": null
+  },
+  "hashpaper": {
+    "status": "pending_layer1_and_layer2_confirmation",
+    "target_path": "Main Layer 2/hashpaper/MC-AUTH-000001/"
+  },
+  "notes": [
+    "This is an intake request only; it is not yet eligible for Layer 2 inclusion because Layer 1 timestamp evidence has not been issued or verified.",
+    "Do not change status to validated until the Layer 1 timestamp reference and proof have been verified.",
+    "The author's identity is declared as LAEV and has not been independently verified."
+  ]
+}
