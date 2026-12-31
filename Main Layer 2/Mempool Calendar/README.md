@@ -11,7 +11,7 @@ Incoming requests are registered, classified, validated, and queued here before 
 1. **Received** — capture the request without silently changing its content.
 2. **Registered** — assign a stable request ID and record the submission time and origin.
 3. **Classified** — identify the request type, target chain or subsystem, and required handling.
-4. **Validated** — check required fields, authorization, format, and applicable policies.
+4. **Validated** — check required fields, authorization, format, artifact SHA-256, byte length, and the selected evidence profile. A request may be validated for Layer 2-only registration without claiming a Layer 1 artifact timestamp.
 5. **Queued** — assign priority and an explicit status.
 6. **Included** — include an eligible event in the active temporary block.
 7. **Tracked** — record status changes, decisions, responsible participants, and relevant references.
@@ -26,7 +26,7 @@ Each Main Layer 2 block follows a 10-minute cycle with two distinct stages:
 3. **Finalize and publish — after the cutoff is detected:** the frozen inclusion set is serialized deterministically, hashed, written to `Main Layer 2/blocks/`, and appended to the manifest.
 4. **Next cycle — at the next 10-minute boundary:** the next block's 5-minute intake window begins. The remaining interval after closure is not used to reopen the frozen block.
 
-Requests arriving after the inclusion cutoff are queued for the next block. They must never be inserted into a frozen block.
+Requests arriving after the inclusion cutoff are queued for the next block. They must never be inserted into a frozen block. For events received earlier but approved for a later cycle, preserve `received_at_utc` and set `queued_for_layer2_at_utc`; the Layer 2 selector uses that explicit queueing time.
 
 ## Manifest contract
 
@@ -73,6 +73,8 @@ GitHub scheduled events are only the watchdog/bootstrap mechanism. The continuou
 - Keep secrets, private keys, seed phrases, and credentials out of this repository.
 - Record timestamps with an explicit timezone and use ISO 8601.
 - Route only validated and authorized requests.
+- Layer 2-only validation must explicitly state that no Layer 1 artifact timestamp is being claimed.
+- Hashpaper generation occurs only after a finalized Layer 2 block includes the event and the original artifact passes SHA-256 and byte-length verification.
 - GitHub Actions schedules are not guaranteed to start at an exact second. Automation must calculate cycle boundaries from persisted UTC timestamps, handle delayed or repeated runs safely, and prevent concurrent writers.
 
 ## Status
