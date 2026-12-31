@@ -55,7 +55,7 @@ def update_countdown(clock):
     """
     state = load(TEMP, {})
     active = state.get("active_block") if isinstance(state, dict) else None
-    started_value = (active or {}).get("window_started_at_utc") or state.get("cycle_started_at_utc")
+    started_value = ((active or {}).get("window_started_at_utc") or state.get("cycle_started_at_utc") or state.get("build_window", {}).get("started_at_utc") or state.get("cycle_timer", {}).get("cycle_started_at_utc"))
     if started_value:
         cycle_start = dt.datetime.fromisoformat(started_value.replace("Z", "+00:00"))
     else:
