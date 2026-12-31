@@ -46,12 +46,18 @@ def save(path, value):
 
 def phase_for(clock):
     manual = os.getenv("MANUAL_PHASE", "")
+    event_name = os.getenv("EVENT_NAME", "")
+    if event_name == "push":
+        return "refresh"
     if manual in ("open", "close"):
         return manual
     # UTC :00 starts the 10-minute cycle; UTC :05 closes its intake window.
     return "open" if clock.minute % 10 == 0 else "close" if clock.minute % 10 == 5 else "noop"
 
 def open_block(clock):
+    existing = load(TEMP, None)
+    if existing and existing.get("state") == "BUILDING":
+        raise RuntimeError("An earlier Layer 2 block is still BUILDING; refusing to overwrite temporary state.")
     manifest = load(MANIFEST, {"schema_version":"1.0.0","chain":"MAIN_LAYER_2","manifest_type":"FINALIZED_BLOCK_HASH_INDEX","hash_algorithm":"SHA-256","blocks":[]})
     seq = len(manifest["blocks"])
     start = clock.replace(minute=(clock.minute // 10) * 10, second=0)
@@ -70,6 +76,33 @@ def open_block(clock):
     }
     save(TEMP,state)
     print(f"Opened {block_id}; intake cutoff {state['build_window']['inclusion_cutoff_utc']}")
+
+def collect_events(active):
+    cutoff=dt.datetime.fromisoformat(active['inclusion_cutoff_utc'].replace('Z','+00:00'))
+    start=dt.datetime.fromisoformat(active['window_started_at_utc'].replace('Z','+00:00'))
+    events=[]
+    INCOMING.mkdir(parents=True,exist_ok=True)
+    for path in sorted(INCOMING.glob('*.json')):
+        event=load(path,None)
+        if not isinstance(event,dict): raise ValueError(f'Invalid event JSON: {path.name}')
+        received=event.get('received_at_utc')
+        if not received: raise ValueError(f'Missing received_at_utc in {path.name}')
+        timestamp=dt.datetime.fromisoformat(received.replace('Z','+00:00'))
+        if start <= timestamp < cutoff and event.get('status') == 'validated':
+            event_copy=dict(event); event_copy['source_file']=path.name; events.append(event_copy)
+    events.sort(key=lambda e:(e.get('received_at_utc',''),e.get('event_id','')))
+    return events
+
+def refresh_block():
+    state=load(TEMP,None)
+    if not state or state.get('state') != 'BUILDING' or not state.get('active_block'):
+        print('No open Layer 2 block; incoming event remains queued.'); return
+    events=collect_events(state['active_block'])
+    state['active_block']['events']=events
+    state['active_block']['event_count']=len(events)
+    state['last_refreshed_at_utc']=iso(now())
+    save(TEMP,state)
+    print(f'Temporary block refreshed with {len(events)} eligible events.')
 
 def close_block(clock):
     state=load(TEMP,None)
@@ -164,6 +197,8 @@ def main():
         open_block(clock)
     elif phase=="close":
         close_block(clock)
+    elif phase=="refresh":
+        refresh_block()
     else:
         print(f"Outside Layer 2 transition minute ({iso(clock)}); no action.")
 if __name__=="__main__":
