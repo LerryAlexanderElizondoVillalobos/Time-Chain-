@@ -38,6 +38,17 @@ The hash recorded in the manifest must be calculated from the exact finalized bl
 
 `temporary/current_block.json` represents the active construction state only. It is working state, not a finalized block and not proof of timestamping. After closure, the frozen content must be retained as the source for finalization and must not be overwritten by later intake.
 
+## 10-minute countdown timer
+
+The independent Layer 2 workflow runs on a five-minute GitHub Actions schedule and maintains a persisted countdown in `timer.json`. The countdown represents the 10-minute UTC cycle and is recomputed from timestamps on each workflow invocation, rather than relying on a process remaining alive.
+
+- `duration_seconds`: 600 seconds (10 minutes).
+- `remaining_seconds` and `remaining_display`: time remaining until the next 10-minute cycle boundary.
+- `phase`: current operational phase, such as `BUILD_WINDOW`, `CLOSING_DUE`, `READY_TO_OPEN`, or `WAITING_NEXT_CYCLE`.
+- `next_cycle_at_utc`: next scheduled cycle boundary.
+
+The countdown is a persisted logical timer, not a second-by-second live display. GitHub Actions scheduled runs can be delayed; each invocation recalculates the remaining time and resumes from the persisted block state. The 5-minute intake cutoff remains independent of the 10-minute cycle countdown.
+
 ## Operating rules
 
 - This directory is the intake and coordination layer; it is not itself a blockchain or consensus mechanism.
