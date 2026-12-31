@@ -165,8 +165,8 @@ def collect_events(active):
     for path in sorted(INCOMING.glob('*.json')):
         event=load(path,None)
         if not isinstance(event,dict): raise ValueError(f'Invalid event JSON: {path.name}')
-        received=event.get('received_at_utc')
-        if not received: raise ValueError(f'Missing received_at_utc in {path.name}')
+        received=event.get('queued_for_layer2_at_utc') or event.get('received_at_utc')
+        if not received: raise ValueError(f'Missing received_at_utc/queued_for_layer2_at_utc in {path.name}')
         timestamp=dt.datetime.fromisoformat(received.replace('Z','+00:00'))
         if start <= timestamp < cutoff and event.get('status') == 'validated':
             event_copy=dict(event); event_copy['source_file']=path.name; events.append(event_copy)
@@ -183,6 +183,88 @@ def refresh_block():
     state['last_refreshed_at_utc']=iso(now())
     save(TEMP,state)
     print(f'Temporary block refreshed with {len(events)} eligible events.')
+
+
+def create_hashpaper_records(block):
+    """Archive artifacts included in this Layer 2 block and certify L2 inclusion only.
+
+    This deliberately does not claim or synthesize a Layer 1 timestamp proof.
+    """
+    created = []
+    for event in block.get("events", []):
+        artifact = event.get("artifact") or {}
+        artifact_id = event.get("artifact_id") or event.get("event_id")
+        source_value = artifact.get("path")
+        expected_hash = artifact.get("sha256")
+        filename = artifact.get("filename")
+        if not all((artifact_id, source_value, expected_hash, filename)):
+            raise ValueError(f"Event {event.get('event_id')} lacks required artifact metadata.")
+        source = (ROOT / source_value).resolve()
+        if ROOT.resolve() not in source.parents or not source.is_file():
+            raise ValueError(f"Artifact source is missing or outside repository: {source_value}")
+        raw = source.read_bytes()
+        actual_hash = hashlib.sha256(raw).hexdigest()
+        if actual_hash != expected_hash:
+            raise ValueError(f"Artifact SHA-256 mismatch for {artifact_id}: expected {expected_hash}, got {actual_hash}")
+        if len(raw) != artifact.get("byte_length"):
+            raise ValueError(f"Artifact byte-length mismatch for {artifact_id}.")
+        folder = BASE / "hashpaper" / artifact_id
+        archived = folder / "artifact" / filename
+        archived.parent.mkdir(parents=True, exist_ok=True)
+        if archived.exists():
+            if hashlib.sha256(archived.read_bytes()).hexdigest() != actual_hash:
+                raise RuntimeError(f"Existing Hashpaper original differs for {artifact_id}; refusing overwrite.")
+        else:
+            shutil.copyfile(source, archived)
+        certification = {
+            "schema_version": "1.0.0",
+            "certification_type": "MAIN_LAYER_2_ARTIFACT_INTEGRITY_AND_INCLUSION",
+            "event_id": event.get("event_id"),
+            "artifact_id": artifact_id,
+            "title": event.get("title"),
+            "author": event.get("author"),
+            "artifact": {
+                "filename": filename,
+                "media_type": artifact.get("media_type"),
+                "sha256": actual_hash,
+                "byte_length": len(raw),
+                "original_repository_path": source_value,
+                "hashpaper_copy_path": f"artifact/{filename}"
+            },
+            "integrity_verification": {
+                "algorithm": "SHA-256",
+                "status": "verified",
+                "verified_at_utc": iso(now()),
+                "scope": "Exact bytes of the source artifact and archived Hashpaper copy"
+            },
+            "layer1_timestamp_evidence": {
+                "status": "not_claimed",
+                "note": "This certification does not assert a Layer 1 artifact timestamp or proof."
+            },
+            "layer2_registration": {
+                "status": "included",
+                "chain": "MAIN_LAYER_2",
+                "block_id": block["block"]["block_id"],
+                "block_number": block["block"]["block_number"],
+                "block_hash": block["block_hash"],
+                "block_file": f"../../blocks/{block['block']['block_number']:012d}_{block['block']['block_id']}.json",
+                "event_id": event.get("event_id"),
+                "event_index": next(i for i, item in enumerate(block["events"]) if item.get("event_id") == event.get("event_id")),
+                "event_count": block.get("event_count"),
+                "events_merkle_root": block.get("events_merkle_root"),
+                "verification_note": "Inclusion can be checked by locating the event in the referenced immutable block and recomputing its canonical SHA-256 block hash. The Merkle root is recorded, but no per-event Merkle path is supplied."
+            },
+            "certified_at_utc": iso(now()),
+            "status": "CERTIFIED_LAYER_2_ONLY",
+            "limitations": [
+                "This record proves repository-level artifact integrity and records inclusion in a Main Layer 2 block.",
+                "It is not a Layer 1 timestamp certificate, independent identity verification, digital signature, or legal determination of authorship.",
+                "The declared author identity remains as supplied in the intake event."
+            ]
+        }
+        save(folder / "certification.json", certification)
+        created.append(artifact_id)
+    return created
 
 def close_block(clock):
     state=load(TEMP,None)
@@ -201,9 +283,9 @@ def close_block(clock):
         event=load(path,None)
         if not isinstance(event,dict):
             raise ValueError(f"Invalid event JSON: {path.name}")
-        received=event.get("received_at_utc")
+        received=event.get("queued_for_layer2_at_utc") or event.get("received_at_utc")
         if not received:
-            raise ValueError(f"Missing received_at_utc in {path.name}")
+            raise ValueError(f"Missing received_at_utc/queued_for_layer2_at_utc in {path.name}")
         timestamp=dt.datetime.fromisoformat(received.replace("Z","+00:00"))
         if start <= timestamp < cutoff and event.get("status") == "validated":
             event_copy=dict(event)
@@ -253,6 +335,7 @@ def close_block(clock):
     if not any(x.get("block_id")==active["block_id"] for x in manifest["blocks"]):
         manifest["blocks"].append(entry)
     save(MANIFEST,manifest)
+    hashpaper_ids = create_hashpaper_records(block)
     state["state"]="CLOSED"
     state["frozen_at_utc"]=iso(clock)
     state["finalized_block_file"]=f"../blocks/{filename}"
@@ -269,6 +352,8 @@ def close_block(clock):
                 raise RuntimeError(f"Processed event destination already exists: {dst}")
             shutil.move(str(src),str(dst))
     print(f"Finalized {active['block_id']} with {len(events)} events; hash {block['block_hash']}")
+    if hashpaper_ids:
+        print(f"Created/verified Layer 2-only Hashpaper records: {', '.join(hashpaper_ids)}")
 
 
 def run_continuous_cycle():
