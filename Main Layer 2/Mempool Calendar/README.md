@@ -23,8 +23,8 @@ Each Main Layer 2 block follows a 10-minute cycle with two distinct stages:
 
 1. **Build window — first 5 minutes:** GitHub Actions prepares the temporary block in this directory. It selects eligible, validated events and records the data and references intended for inclusion.
 2. **Close and freeze — at minute 5:** the inclusion set is closed. The exact block contents are frozen and must not be changed after this point.
-3. **Finalize — during the following 5 minutes:** the closed block is validated, serialized deterministically, and its definitive cryptographic hash is calculated.
-4. **Publish — at the end of the 10-minute cycle:** the closed block is transferred to `Main Layer 2/blocks/`. The manifest in this directory receives a new entry containing the closed block's identifier, sequence number, and hash.
+3. **Finalize and publish — after the cutoff is detected:** the frozen inclusion set is serialized deterministically, hashed, written to `Main Layer 2/blocks/`, and appended to the manifest.
+4. **Next cycle — at the next 10-minute boundary:** the next block's 5-minute intake window begins. The remaining interval after closure is not used to reopen the frozen block.
 
 Requests arriving after the inclusion cutoff are queued for the next block. They must never be inserted into a frozen block.
 
@@ -40,7 +40,7 @@ The hash recorded in the manifest must be calculated from the exact finalized bl
 
 ## 10-minute countdown timer
 
-The independent Layer 2 workflow runs on a five-minute GitHub Actions schedule and maintains a persisted countdown in `timer.json`. The countdown represents the 10-minute UTC cycle and is recomputed from timestamps on each workflow invocation, rather than relying on a process remaining alive.
+The independent Layer 2 workflow runs on a five-minute GitHub Actions schedule and maintains a persisted countdown in `timer.json`. The countdown represents the 10-minute UTC cycle and is recomputed from timestamps on each workflow invocation, rather than relying on a process remaining alive. If a scheduled run misses an intake window and no block is active, the engine advances the next block's start to the next 10-minute boundary instead of opening a block with an already-expired cutoff.
 
 - `duration_seconds`: 600 seconds (10 minutes).
 - `remaining_seconds` and `remaining_display`: time remaining until the next 10-minute cycle boundary.
@@ -62,4 +62,4 @@ The countdown is a persisted logical timer, not a second-by-second live display.
 
 ## Status
 
-The directory structure and protocol are documented. The placeholder files do not mean that the 5-minute build, freeze, finalization, publication, or manifest automation is operational. Those workflows must be implemented and tested separately before the process can be described as automated.
+The independent Layer 2 GitHub Actions workflow and its block-cycle engine are committed. The workflow is configured as active with a five-minute schedule, and the engine resumes from persisted state and advances to the next valid cycle after a missed intake window. Continuous scheduled operation still requires observation of successful scheduled runs; a successful manual run alone does not prove uninterrupted automation.
