@@ -40,11 +40,10 @@
   "notes": [
     "The artifact SHA-256 was recalculated from the exact UTF-8 bytes fetched from the committed file on main; the result is recorded in integrity_check.",
     "This repository's current Time Chain Layer 1 generator creates NTP time-observation blocks but does not accept or bind an artifact hash to a Layer 1 block. No Layer 1 timestamp proof for this artifact can therefore be asserted from the current implementation.",
-    "Do not change status to validated until a real Layer 1 mechanism binds this artifact SHA-256 to a confirmed block and exposes verifiable proof/reference.",
-    "Layer 2 includes only events with status exactly validated. This event must remain queued until Layer 1 evidence exists.",
     "The author's identity is declared as LAEV and has not been independently verified; the declaration document also remains unsigned pending the author's review.",
     "Validated for Main Layer 2 integrity and inclusion only. Layer 1 artifact timestamp evidence is not required or claimed for this certification mode.",
-    "The original received_at_utc value is preserved. queued_for_layer2_at_utc records the later Layer 2 queueing time used to select this event for a block."
+    "The original received_at_utc value is preserved. queued_for_layer2_at_utc records the later Layer 2 queueing time used to select this event for a block.",
+    "This event is validated for Layer 2-only integrity and inclusion. A Layer 1 artifact timestamp remains pending and is not part of this certification profile."
   ],
   "integrity_check": {
     "algorithm": "SHA-256",
