@@ -49,6 +49,21 @@ The independent Layer 2 workflow runs on a five-minute GitHub Actions schedule a
 
 The countdown is a persisted logical timer, not a second-by-second live display. GitHub Actions scheduled runs can be delayed; each invocation recalculates the remaining time and resumes from the persisted block state. The 5-minute intake cutoff remains independent of the 10-minute cycle countdown.
 
+## Continuous timer and automatic recovery
+
+Main Layer 2 uses the same orchestration pattern as the Time Chain Layer 1 block workflow, while keeping separate files, state, concurrency group, and workflow IDs.
+
+1. The Layer 2 worker opens or resumes the persisted temporary block and commits that state to the repository.
+2. The runner performs a real timed wait until the five-minute inclusion cutoff.
+3. Immediately before freezing, it refreshes the incoming queue from the latest `main` revision.
+4. It freezes the eligible event set, finalizes the block, writes the immutable block file, and appends the block hash to the manifest.
+5. The runner waits until ten minutes have elapsed from the persisted cycle start, then dispatches the same worker using `workflow_dispatch`.
+6. A separate Layer 2 watchdog runs every five minutes. If no worker is queued or running, it dispatches recovery; the worker resumes an existing BUILDING block rather than overwriting it.
+
+The worker uses a 15-minute job timeout to accommodate the 10-minute cycle plus runner and Git operations. The watchdog has its own concurrency group and does not write Layer 1 or Layer 2 chain data. The countdown in `timer.json` is a persisted snapshot; the runner's timed wait is what provides the actual in-run timer.
+
+GitHub scheduled events are only the watchdog/bootstrap mechanism. The continuous cadence is maintained by the worker's timed wait and explicit `workflow_dispatch` handoff. GitHub documents that `workflow_dispatch` is an exception that can start a workflow when called with `GITHUB_TOKEN`; scheduled events may be delayed or dropped, which is why the watchdog exists.
+
 ## Operating rules
 
 - This directory is the intake and coordination layer; it is not itself a blockchain or consensus mechanism.
