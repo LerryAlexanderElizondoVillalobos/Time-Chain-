@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Independent Main Layer 2 10-minute cycle.
+
+UTC slots :00 open a temporary block; slots :05 freeze, hash and publish it.
+Incoming event JSON files are read from Mempool Calendar/incoming/.
+"""
+from __future__ import annotations
+import datetime as dt
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = ROOT / "Main Layer 2"
+POOL = BASE / "Mempool Calendar"
+TEMP = POOL / "temporary" / "current_block.json"
+INCOMING = POOL / "incoming"
+MANIFEST = POOL / "manifest.json"
+BLOCKS = BASE / "blocks"
+PROCESSED = POOL / "processed"
+UTC = dt.timezone.utc
+
+def now():
+    return dt.datetime.now(UTC).replace(microsecond=0)
+
+def iso(value):
+    return value.astimezone(UTC).isoformat().replace("+00:00", "Z")
+
+def canonical_bytes(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+def digest(value):
+    return hashlib.sha256(canonical_bytes(value)).hexdigest()
+
+def load(path, default):
+    if not path.exists():
+        return default
+    return json.loads(path.read_text(encoding="utf-8"))
+
+def save(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+def phase_for(clock):
+    manual = os.getenv("MANUAL_PHASE", "")
+    if manual in ("open", "close"):
+        return manual
+    # UTC :00 starts the 10-minute cycle; UTC :05 closes its intake window.
+    return "open" if clock.minute % 10 == 0 else "close" if clock.minute % 10 == 5 else "noop"
+
+def open_block(clock):
+    manifest = load(MANIFEST, {"schema_version":"1.0.0","chain":"MAIN_LAYER_2","manifest_type":"FINALIZED_BLOCK_HASH_INDEX","hash_algorithm":"SHA-256","blocks":[]})
+    seq = len(manifest["blocks"])
+    start = clock.replace(minute=(clock.minute // 10) * 10, second=0)
+    block_id = f"ML2-{seq:012d}"
+    state = {
+      "schema_version":"1.0.0","chain":"MAIN_LAYER_2","state":"BUILDING",
+      "active_block":{
+        "block_id":block_id,"block_number":seq,
+        "window_started_at_utc":iso(start),
+        "inclusion_cutoff_utc":iso(start+dt.timedelta(minutes=5)),
+        "events":[]
+      },
+      "build_window":{"duration_minutes":5,"started_at_utc":iso(start),"inclusion_cutoff_utc":iso(start+dt.timedelta(minutes=5))},
+      "frozen_at_utc":None,
+      "note":"Temporary Layer 2 block. It is not finalized until the close phase succeeds."
+    }
+    save(TEMP,state)
+    print(f"Opened {block_id}; intake cutoff {state['build_window']['inclusion_cutoff_utc']}")
+
+def close_block(clock):
+    state=load(TEMP,None)
+    if not state or state.get("state") != "BUILDING" or not state.get("active_block"):
+        print("No open Layer 2 block; nothing to close.")
+        return
+    active=state["active_block"]
+    cutoff=dt.datetime.fromisoformat(active["inclusion_cutoff_utc"].replace("Z","+00:00"))
+    start=dt.datetime.fromisoformat(active["window_started_at_utc"].replace("Z","+00:00"))
+    if clock < cutoff:
+        print("Close requested before the inclusion cutoff; refusing to freeze early.")
+        return
+    events=[]
+    INCOMING.mkdir(parents=True,exist_ok=True)
+    for path in sorted(INCOMING.glob("*.json")):
+        event=load(path,None)
+        if not isinstance(event,dict):
+            raise ValueError(f"Invalid event JSON: {path.name}")
+        received=event.get("received_at_utc")
+        if not received:
+            raise ValueError(f"Missing received_at_utc in {path.name}")
+        timestamp=dt.datetime.fromisoformat(received.replace("Z","+00:00"))
+        if start <= timestamp < cutoff and event.get("status") == "validated":
+            event_copy=dict(event)
+            event_copy["source_file"]=path.name
+            events.append(event_copy)
+    events.sort(key=lambda e:(e.get("received_at_utc",""),e.get("event_id","")))
+    # Link the latest known Layer 1 head as contextual evidence only.
+    l1_status=load(ROOT/"chain time"/"chain_status.json",{})
+    latest=l1_status.get("latest_block",{})
+    block={
+      "schema_version":"1.0.0","chain":{"chain_id":"MAIN_LAYER_2","protocol_version":"1.0.0"},
+      "block":{"block_id":active["block_id"],"block_number":active["block_number"],
+        "window_started_at_utc":active["window_started_at_utc"],
+        "inclusion_cutoff_utc":active["inclusion_cutoff_utc"],
+        "closed_at_utc":iso(clock),"created_at_utc":iso(now())},
+      "previous_block_hash":None,"layer_1_head_reference":{
+        "block_id":latest.get("block_id"),"block_hash":latest.get("block_hash"),
+        "created_at_utc":latest.get("created_at_utc"),
+        "note":"Latest Layer 1 head observed at finalization; this reference is not a cryptographic proof verification."
+      },
+      "events":events,"event_count":len(events),
+      "events_merkle_root":None,"hash_algorithm":"SHA-256","canonicalization":"JSON sorted keys, compact UTF-8",
+      "block_hash":None
+    }
+    manifest=load(MANIFEST,{"schema_version":"1.0.0","chain":"MAIN_LAYER_2","manifest_type":"FINALIZED_BLOCK_HASH_INDEX","hash_algorithm":"SHA-256","blocks":[]})
+    if manifest["blocks"]:
+        block["previous_block_hash"]=manifest["blocks"][-1]["block_hash"]
+    # Deterministic event-list commitment (binary Merkle tree).
+    leaves=[hashlib.sha256(canonical_bytes(e)).digest() for e in events]
+    if leaves:
+        while len(leaves)>1:
+            if len(leaves)%2: leaves.append(leaves[-1])
+            leaves=[hashlib.sha256(leaves[i]+leaves[i+1]).digest() for i in range(0,len(leaves),2)]
+        block["events_merkle_root"]=leaves[0].hex()
+    payload=dict(block)
+    block["block_hash"]=digest(payload)
+    filename=f"{active['block_number']:012d}_{active['block_id']}.json"
+    target=BLOCKS/filename
+    BLOCKS.mkdir(parents=True,exist_ok=True)
+    if target.exists():
+        existing=load(target,{})
+        if existing.get("block_hash") != block["block_hash"]:
+            raise RuntimeError(f"Immutable block path already exists with a different hash: {target}")
+    else:
+        save(target,block)
+    entry={"block_number":active["block_number"],"block_id":active["block_id"],"file":filename,"block_hash":block["block_hash"]}
+    if not any(x.get("block_id")==active["block_id"] for x in manifest["blocks"]):
+        manifest["blocks"].append(entry)
+    save(MANIFEST,manifest)
+    state["state"]="CLOSED"
+    state["frozen_at_utc"]=iso(clock)
+    state["finalized_block_file"]=f"../blocks/{filename}"
+    state["finalized_block_hash"]=block["block_hash"]
+    state["active_block"]=None
+    save(TEMP,state)
+    # Archive only files included in this block.
+    PROCESSED.mkdir(parents=True,exist_ok=True)
+    for event in events:
+        src=INCOMING/event["source_file"]
+        if src.exists():
+            dst=PROCESSED/src.name
+            if dst.exists():
+                raise RuntimeError(f"Processed event destination already exists: {dst}")
+            shutil.move(str(src),str(dst))
+    print(f"Finalized {active['block_id']} with {len(events)} events; hash {block['block_hash']}")
+
+def main():
+    clock=now()
+    phase=phase_for(clock)
+    if phase=="open":
+        open_block(clock)
+    elif phase=="close":
+        close_block(clock)
+    else:
+        print(f"Outside Layer 2 transition minute ({iso(clock)}); no action.")
+if __name__=="__main__":
+    main()
