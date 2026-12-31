@@ -4,6 +4,10 @@ on:
   schedule:
     # Layer 2 opens a 10-minute cycle at :00 and closes it at :05.
     - cron: "*/5 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - "Main Layer 2/Mempool Calendar/incoming/**"
   workflow_dispatch:
     inputs:
       phase:
