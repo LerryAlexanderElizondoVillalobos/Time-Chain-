@@ -1,19 +1,15 @@
 {
   "schema_version": "1.0.0",
   "chain": "MAIN_LAYER_2",
-  "state": "BUILDING",
-  "active_block": {
-    "block_id": "ML2-000000000000",
-    "block_number": 0,
-    "window_started_at_utc": "2026-12-31T06:10:00Z",
-    "inclusion_cutoff_utc": "2026-12-31T06:15:00Z",
-    "events": []
-  },
+  "state": "CLOSED",
+  "active_block": null,
   "build_window": {
     "duration_minutes": 5,
     "started_at_utc": "2026-12-31T06:10:00Z",
     "inclusion_cutoff_utc": "2026-12-31T06:15:00Z"
   },
-  "frozen_at_utc": null,
-  "note": "Temporary Layer 2 block. It is not finalized until the close phase succeeds."
+  "frozen_at_utc": "2026-12-31T06:15:12Z",
+  "note": "Temporary Layer 2 block. It is not finalized until the close phase succeeds.",
+  "finalized_block_file": "../blocks/000000000000_ML2-000000000000.json",
+  "finalized_block_hash": "b625ee085ace4f7e14395127a05f39319d8a7016f054d21ce07fa1581d2554ec"
 }
