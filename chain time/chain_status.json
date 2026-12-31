@@ -1,19 +1,19 @@
 {
   "chain": "Time Chain",
-  "status_updated_at_utc": "2026-12-31T02:35:31Z",
+  "status_updated_at_utc": "2026-12-31T02:40:56Z",
   "schedule": {
     "cron": "*/5 * * * *",
     "timezone": "UTC",
     "interval_seconds": 300,
-    "next_nominal_slot_utc": "2026-12-31T02:40:00Z",
+    "next_nominal_slot_utc": "2026-12-31T02:45:00Z",
     "note": "Nominal cron boundary only; GitHub Actions may start later or skip a scheduled event."
   },
   "latest_block": {
-    "file": "000000000215_TC-000000000215-15401c9ddfa0.json",
-    "sequence": 215,
-    "block_id": "TC-000000000215-15401c9ddfa0",
-    "created_at_utc": "2026-12-31T02:35:31.653467Z",
-    "block_hash": "09f5213431e3a448fddcdffc302da43275a6b5962768223fa2f70f3ef99f1e24"
+    "file": "000000000216_TC-000000000216-73d2313f347b.json",
+    "sequence": 216,
+    "block_id": "TC-000000000216-73d2313f347b",
+    "created_at_utc": "2026-12-31T02:40:56.840980Z",
+    "block_hash": "e51c8d2e454c8f098023e1fbafbaba1539af8a55a81781fc432770a8df7b5ed5"
   },
-  "block_count": 216
+  "block_count": 217
 }
