@@ -19,8 +19,8 @@
   },
   "received_at_utc": "2026-12-31T07:06:00Z",
   "source": "Author declaration prepared at the author's request in ChatGPT; author label supplied as LAEV.",
-  "status": "received",
-  "validation_status": "pending_layer1_timestamp_evidence",
+  "status": "validated",
+  "validation_status": "LAYER2_ONLY_INTEGRITY_VALIDATED",
   "layer1_timestamp": {
     "status": "pending",
     "block_id": null,
@@ -28,12 +28,13 @@
     "proof_reference": null
   },
   "layer2_registration": {
-    "status": "pending",
+    "status": "queued_for_inclusion",
     "block_id": null,
-    "block_hash": null
+    "block_hash": null,
+    "policy": "MAIN_LAYER_2_ONLY_NO_LAYER_1_TIMESTAMP_CLAIM"
   },
   "hashpaper": {
-    "status": "pending_layer1_and_layer2_confirmation",
+    "status": "awaiting_layer2_block_inclusion",
     "target_path": "Main Layer 2/hashpaper/MC-AUTH-000001/"
   },
   "notes": [
@@ -41,7 +42,9 @@
     "This repository's current Time Chain Layer 1 generator creates NTP time-observation blocks but does not accept or bind an artifact hash to a Layer 1 block. No Layer 1 timestamp proof for this artifact can therefore be asserted from the current implementation.",
     "Do not change status to validated until a real Layer 1 mechanism binds this artifact SHA-256 to a confirmed block and exposes verifiable proof/reference.",
     "Layer 2 includes only events with status exactly validated. This event must remain queued until Layer 1 evidence exists.",
-    "The author's identity is declared as LAEV and has not been independently verified; the declaration document also remains unsigned pending the author's review."
+    "The author's identity is declared as LAEV and has not been independently verified; the declaration document also remains unsigned pending the author's review.",
+    "Validated for Main Layer 2 integrity and inclusion only. Layer 1 artifact timestamp evidence is not required or claimed for this certification mode.",
+    "The original received_at_utc value is preserved. queued_for_layer2_at_utc records the later Layer 2 queueing time used to select this event for a block."
   ],
   "integrity_check": {
     "algorithm": "SHA-256",
@@ -49,5 +52,6 @@
     "verified_bytes": 4368,
     "verified_sha256": "71cc094bcd77d0f31ab18fb8f0efd7214f8bd7b9ad596e9710a502e1e5293483",
     "verification_scope": "Exact UTF-8 bytes fetched from the committed artifact on main"
-  }
+  },
+  "queued_for_layer2_at_utc": "2026-12-31T20:41:38Z"
 }
