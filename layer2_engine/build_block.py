@@ -119,10 +119,11 @@ def phase_for(clock):
         )
         return "refresh" if clock < cutoff else "close"
 
-    # If a scheduled run starts late but still within the 5-minute intake
-    # window, open the slot using its rounded 10-minute boundary. Never open
-    # halfway through a slot after its intake window has already elapsed.
-    return "open" if clock.minute % 10 < 5 else "noop"
+    # Recovery rule: if no block is active, always schedule the next
+    # valid 5-minute intake window. When Actions missed the current window,
+    # open_block() advances the start to the next 10-minute boundary rather
+    # than creating a block whose cutoff is already in the past.
+    return "open"
 
 def open_block(clock):
     existing = load(TEMP, None)
@@ -130,7 +131,10 @@ def open_block(clock):
         raise RuntimeError("An earlier Layer 2 block is still BUILDING; refusing to overwrite temporary state.")
     manifest = load(MANIFEST, {"schema_version":"1.0.0","chain":"MAIN_LAYER_2","manifest_type":"FINALIZED_BLOCK_HASH_INDEX","hash_algorithm":"SHA-256","blocks":[]})
     seq = len(manifest["blocks"])
-    start = clock.replace(minute=(clock.minute // 10) * 10, second=0)
+    slot_start = clock.replace(minute=(clock.minute // 10) * 10, second=0, microsecond=0)
+    # Use the current slot only while its 5-minute intake window is open.
+    # If the run arrives at/after the cutoff, target the next 10-minute slot.
+    start = slot_start if clock < slot_start + dt.timedelta(minutes=5) else slot_start + dt.timedelta(minutes=10)
     block_id = f"ML2-{seq:012d}"
     state = {
       "schema_version":"1.0.0","chain":"MAIN_LAYER_2","state":"BUILDING",
