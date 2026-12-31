@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "Main Layer 2"
@@ -264,7 +265,47 @@ def close_block(clock):
             shutil.move(str(src),str(dst))
     print(f"Finalized {active['block_id']} with {len(events)} events; hash {block['block_hash']}")
 
+
+def run_continuous_cycle():
+    """Run one complete 10-minute cycle, resuming persisted state after restart."""
+    clock=now()
+    state=load(TEMP,None)
+    active=state.get("active_block") if isinstance(state,dict) else None
+
+    if not (state and state.get("state")=="BUILDING" and active):
+        open_block(clock)
+        state=load(TEMP,{})
+        active=state["active_block"]
+    else:
+        print(f"Resuming persisted block {active['block_id']}")
+
+    start=dt.datetime.fromisoformat(active["window_started_at_utc"].replace("Z","+00:00"))
+    cutoff=dt.datetime.fromisoformat(active["inclusion_cutoff_utc"].replace("Z","+00:00"))
+    cycle_end=start+dt.timedelta(minutes=10)
+
+    # Keep the runner alive for the real five-minute intake window.
+    remaining=(cutoff-now()).total_seconds()
+    if remaining>0:
+        print(f"Layer 2 build timer: waiting {int(remaining)} seconds until freeze.")
+        time.sleep(remaining)
+
+    # Refresh once at the cutoff, then freeze and publish the block.
+    close_block(now())
+    update_countdown(now())
+
+    # Keep the same workflow run alive until the full ten-minute cycle ends.
+    remaining=(cycle_end-now()).total_seconds()
+    if remaining>0:
+        print(f"Layer 2 cycle timer: waiting {int(remaining)} seconds until next cycle.")
+        time.sleep(remaining)
+
+    update_countdown(now())
+    print(f"Completed 10-minute Layer 2 cycle for {active['block_id']}.")
+
 def main():
+    if os.getenv("LAYER2_CONTINUOUS_MODE") == "true":
+        run_continuous_cycle()
+        return
     clock=now()
     phase=phase_for(clock)
     if phase=="open":
