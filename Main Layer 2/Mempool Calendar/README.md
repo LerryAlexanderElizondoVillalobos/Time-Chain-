@@ -2,9 +2,9 @@
 
 ## Purpose
 
-This directory is the controlled intake point for requests intended for the project's blockchain-related workflows.
+This directory is the controlled intake and temporary block-construction area for requests and events intended for Main Layer 2.
 
-All incoming requests must be registered here before they are classified, validated, prioritized, routed, or processed by a downstream layer.
+Incoming requests are registered, classified, validated, and queued here before they can be included in a Layer 2 block.
 
 ## Intake lifecycle
 
@@ -13,24 +13,42 @@ All incoming requests must be registered here before they are classified, valida
 3. **Classified** — identify the request type, target chain or subsystem, and required handling.
 4. **Validated** — check required fields, authorization, format, and applicable policies.
 5. **Queued** — assign priority and an explicit status.
-6. **Routed** — direct an approved request to its designated workflow or layer.
+6. **Included** — include an eligible event in the active temporary block.
 7. **Tracked** — record status changes, decisions, responsible participants, and relevant references.
 8. **Closed** — preserve the outcome and the audit trail.
+
+## Layer 2 block cycle
+
+Each Main Layer 2 block follows a 10-minute cycle with two distinct stages:
+
+1. **Build window — first 5 minutes:** GitHub Actions prepares the temporary block in this directory. It selects eligible, validated events and records the data and references intended for inclusion.
+2. **Close and freeze — at minute 5:** the inclusion set is closed. The exact block contents are frozen and must not be changed after this point.
+3. **Finalize — during the following 5 minutes:** the closed block is validated, serialized deterministically, and its definitive cryptographic hash is calculated.
+4. **Publish — at the end of the 10-minute cycle:** the closed block is transferred to `Main Layer 2/blocks/`. The manifest in this directory receives a new entry containing the closed block's identifier, sequence number, and hash.
+
+Requests arriving after the inclusion cutoff are queued for the next block. They must never be inserted into a frozen block.
+
+## Manifest contract
+
+`manifest.json` is an append-only index of finalized blocks. Each new entry identifies a closed block and records its cryptographic hash and relevant chain reference. It must not contain the full event payloads and must not be used to rewrite earlier entries.
+
+The hash recorded in the manifest must be calculated from the exact finalized block representation. The block file and manifest entry must be published consistently; a block must not be reported as published if either operation failed. Previous manifest entries must remain unchanged.
+
+## Temporary state
+
+`temporary/current_block.json` represents the active construction state only. It is working state, not a finalized block and not proof of timestamping. After closure, the frozen content must be retained as the source for finalization and must not be overwritten by later intake.
 
 ## Operating rules
 
 - This directory is the intake and coordination layer; it is not itself a blockchain or consensus mechanism.
-- A request is not considered approved merely because it has been received or registered.
+- A request is not approved merely because it has been received or registered.
 - Do not execute transactions, publish to a chain, or trigger irreversible actions from intake alone.
-- Preserve the original request and record subsequent changes as traceable events.
+- Preserve original requests and record subsequent changes as traceable events.
 - Keep secrets, private keys, seed phrases, and credentials out of this repository.
-- Record timestamps with an explicit timezone and use a consistent machine-readable format (ISO 8601).
+- Record timestamps with an explicit timezone and use ISO 8601.
 - Route only validated and authorized requests.
-
-## Initial structure
-
-The directory will be expanded in controlled stages. The first file establishes the purpose and operating contract. Supporting schemas, request records, indexes, automation, and reports should be added only after their formats and workflows are defined and tested.
+- GitHub Actions schedules are not guaranteed to start at an exact second. Automation must calculate cycle boundaries from persisted UTC timestamps, handle delayed or repeated runs safely, and prevent concurrent writers.
 
 ## Status
 
-**Foundation created.** The intake policy is documented. No request-processing automation or blockchain integration is implied by this document.
+The directory structure and protocol are documented. The placeholder files do not mean that the 5-minute build, freeze, finalization, publication, or manifest automation is operational. Those workflows must be implemented and tested separately before the process can be described as automated.
