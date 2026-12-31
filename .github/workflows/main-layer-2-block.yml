@@ -47,7 +47,14 @@ jobs:
           git add "Main Layer 2/Mempool Calendar/temporary/current_block.json" "Main Layer 2/Mempool Calendar/timer.json"
           if ! git diff --cached --quiet; then
             git commit -m "Open or resume Main Layer 2 temporary block"
-            git push origin HEAD:main
+            for attempt in 1 2 3; do
+              git fetch --no-tags origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then exit 0; fi
+              echo "::warning::Temporary-state push retry ${attempt}/3."
+            done
+            echo "::error::Could not persist temporary block state."
+            exit 1
           fi
 
       - name: Wait until the five-minute inclusion cutoff
@@ -69,6 +76,7 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --no-tags origin main
+          git rebase origin/main
           git checkout origin/main -- "Main Layer 2/Mempool Calendar/incoming"
 
       - name: Freeze, hash and publish the Layer 2 block
@@ -88,7 +96,14 @@ jobs:
             exit 1
           fi
           git commit -m "Finalize Main Layer 2 ten-minute block"
-          git push origin HEAD:main
+          for attempt in 1 2 3; do
+            git fetch --no-tags origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then exit 0; fi
+            echo "::warning::Finalized-block push retry ${attempt}/3."
+          done
+          echo "::error::Could not publish finalized Layer 2 block."
+          exit 1
 
       - name: Wait until the full ten-minute cycle boundary
         shell: bash
