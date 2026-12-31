@@ -1,32 +1,36 @@
 {
   "schema_version": "1.0.0",
   "chain": "MAIN_LAYER_2",
-  "state": "CLOSED",
-  "cycle_started_at_utc": "2026-12-31T10:24:54Z",
-  "active_block": null,
+  "state": "BUILDING",
+  "cycle_started_at_utc": "2026-12-31T10:35:04Z",
+  "active_block": {
+    "block_id": "ML2-000000000026",
+    "block_number": 26,
+    "window_started_at_utc": "2026-12-31T10:35:04Z",
+    "inclusion_cutoff_utc": "2026-12-31T10:40:04Z",
+    "events": []
+  },
   "build_window": {
     "duration_minutes": 5,
-    "started_at_utc": "2026-12-31T10:24:54Z",
-    "inclusion_cutoff_utc": "2026-12-31T10:29:54Z"
+    "started_at_utc": "2026-12-31T10:35:04Z",
+    "inclusion_cutoff_utc": "2026-12-31T10:40:04Z"
   },
-  "frozen_at_utc": "2026-12-31T10:29:54Z",
+  "frozen_at_utc": null,
   "note": "Temporary Layer 2 block. It is not finalized until the close phase succeeds.",
   "cycle_timer": {
     "schema_version": "1.0.0",
     "chain": "MAIN_LAYER_2",
     "timer_type": "PERSISTED_10_MINUTE_CYCLE_COUNTDOWN",
     "duration_seconds": 600,
-    "cycle_started_at_utc": "2026-12-31T10:24:54Z",
-    "next_cycle_at_utc": "2026-12-31T10:34:54Z",
-    "updated_at_utc": "2026-12-31T10:29:54Z",
-    "remaining_seconds": 300,
-    "remaining_display": "05:00",
-    "phase": "WAITING_NEXT_CYCLE",
-    "active_block_id": null,
-    "build_window_started_at_utc": null,
-    "inclusion_cutoff_utc": null,
+    "cycle_started_at_utc": "2026-12-31T10:35:04Z",
+    "next_cycle_at_utc": "2026-12-31T10:45:04Z",
+    "updated_at_utc": "2026-12-31T10:35:04Z",
+    "remaining_seconds": 600,
+    "remaining_display": "10:00",
+    "phase": "BUILD_WINDOW",
+    "active_block_id": "ML2-000000000026",
+    "build_window_started_at_utc": "2026-12-31T10:35:04Z",
+    "inclusion_cutoff_utc": "2026-12-31T10:40:04Z",
     "execution_note": "Countdown is timestamp-derived and refreshed by GitHub Actions runs; it is not a continuously running process."
-  },
-  "finalized_block_file": "../blocks/000000000025_ML2-000000000025.json",
-  "finalized_block_hash": "b55770a392b25aba44ce997b7143a8b846e79d0ad47feb14167d6bd2b5b8d3b6"
+  }
 }
