@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "certification_type": "MAIN_LAYER_2_ARTIFACT_INTEGRITY_AND_INCLUSION",
+  "event_id": "MC-AUTH-000001",
+  "artifact_id": "MC-AUTH-000001",
+  "title": "Declaración de autoría: Metodología Mempool Calendar y arquitectura operativa Main Layer 2",
+  "author": {
+    "display_name": "LAEV",
+    "identity_status": "DECLARED_NOT_INDEPENDENTLY_VERIFIED"
+  },
+  "artifact": {
+    "filename": "MC-AUTH-000001-declaracion-autoria.md",
+    "media_type": "text/markdown",
+    "sha256": "71cc094bcd77d0f31ab18fb8f0efd7214f8bd7b9ad596e9710a502e1e5293483",
+    "byte_length": 4368,
+    "original_repository_path": "Main Layer 2/Mempool Calendar/artifacts/MC-AUTH-000001-declaracion-autoria.md",
+    "hashpaper_copy_path": "artifact/MC-AUTH-000001-declaracion-autoria.md"
+  },
+  "integrity_verification": {
+    "algorithm": "SHA-256",
+    "status": "verified",
+    "verified_at_utc": "2026-12-31T20:43:57Z",
+    "scope": "Exact bytes of the source artifact and archived Hashpaper copy"
+  },
+  "layer1_timestamp_evidence": {
+    "status": "not_claimed",
+    "note": "This certification does not assert a Layer 1 artifact timestamp or proof."
+  },
+  "layer2_registration": {
+    "status": "included",
+    "chain": "MAIN_LAYER_2",
+    "block_id": "ML2-000000000085",
+    "block_number": 85,
+    "block_hash": "9e5420e33efe05f8a26361df4ffa003ba044bfbabf184facd2e0f31a53709c99",
+    "block_file": "../../blocks/000000000085_ML2-000000000085.json",
+    "event_id": "MC-AUTH-000001",
+    "event_index": 0,
+    "event_count": 1,
+    "events_merkle_root": "72149750c341b1d8c623f5fb326482a04c3c4a1d698940d1a1038862d32880db",
+    "verification_note": "Inclusion can be checked by locating the event in the referenced immutable block and recomputing its canonical SHA-256 block hash. The Merkle root is recorded, but no per-event Merkle path is supplied."
+  },
+  "certified_at_utc": "2026-12-31T20:43:57Z",
+  "status": "CERTIFIED_LAYER_2_ONLY",
+  "limitations": [
+    "This record proves repository-level artifact integrity and records inclusion in a Main Layer 2 block.",
+    "It is not a Layer 1 timestamp certificate, independent identity verification, digital signature, or legal determination of authorship.",
+    "The declared author identity remains as supplied in the intake event."
+  ]
+}

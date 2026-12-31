@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0.0",
+  "chain": {
+    "chain_id": "MAIN_LAYER_2",
+    "protocol_version": "1.0.0"
+  },
+  "block": {
+    "block_id": "ML2-000000000085",
+    "block_number": 85,
+    "window_started_at_utc": "2026-12-31T20:38:57Z",
+    "inclusion_cutoff_utc": "2026-12-31T20:43:57Z",
+    "closed_at_utc": "2026-12-31T20:43:57Z",
+    "created_at_utc": "2026-12-31T20:43:57Z"
+  },
+  "previous_block_hash": "076660594c7cc202c347b8fb2468e45374b382e390d54aca0569699336a94a40",
+  "layer_1_head_reference": {
+    "block_id": "TC-000000000320-b61a8da9c2f8",
+    "block_hash": "a2c1b6481c04a2d3894206312b00d8a3c30ea6ca65f4b3aa1c844f56bb8a8140",
+    "created_at_utc": "2026-12-31T20:43:07.870222Z",
+    "note": "Latest Layer 1 head observed at finalization; this reference is not a cryptographic proof verification."
+  },
+  "events": [
+    {
+      "schema_version": "1.0.0",
+      "event_id": "MC-AUTH-000001",
+      "artifact_id": "MC-AUTH-000001",
+      "event_type": "AUTHORSHIP_DECLARATION_TIMESTAMP_REQUEST",
+      "chain": "MAIN_LAYER_2",
+      "title": "Declaración de autoría: Metodología Mempool Calendar y arquitectura operativa Main Layer 2",
+      "author": {
+        "display_name": "LAEV",
+        "identity_status": "DECLARED_NOT_INDEPENDENTLY_VERIFIED"
+      },
+      "artifact": {
+        "filename": "MC-AUTH-000001-declaracion-autoria.md",
+        "path": "Main Layer 2/Mempool Calendar/artifacts/MC-AUTH-000001-declaracion-autoria.md",
+        "media_type": "text/markdown",
+        "sha256": "71cc094bcd77d0f31ab18fb8f0efd7214f8bd7b9ad596e9710a502e1e5293483",
+        "byte_length": 4368,
+        "preserve_original": true
+      },
+      "received_at_utc": "2026-12-31T07:06:00Z",
+      "source": "Author declaration prepared at the author's request in ChatGPT; author label supplied as LAEV.",
+      "status": "validated",
+      "validation_status": "LAYER2_ONLY_INTEGRITY_VALIDATED",
+      "layer1_timestamp": {
+        "status": "pending",
+        "block_id": null,
+        "block_timestamp_utc": null,
+        "proof_reference": null
+      },
+      "layer2_registration": {
+        "status": "queued_for_inclusion",
+        "block_id": null,
+        "block_hash": null,
+        "policy": "MAIN_LAYER_2_ONLY_NO_LAYER_1_TIMESTAMP_CLAIM"
+      },
+      "hashpaper": {
+        "status": "awaiting_layer2_block_inclusion",
+        "target_path": "Main Layer 2/hashpaper/MC-AUTH-000001/"
+      },
+      "notes": [
+        "The artifact SHA-256 was recalculated from the exact UTF-8 bytes fetched from the committed file on main; the result is recorded in integrity_check.",
+        "This repository's current Time Chain Layer 1 generator creates NTP time-observation blocks but does not accept or bind an artifact hash to a Layer 1 block. No Layer 1 timestamp proof for this artifact can therefore be asserted from the current implementation.",
+        "The author's identity is declared as LAEV and has not been independently verified; the declaration document also remains unsigned pending the author's review.",
+        "Validated for Main Layer 2 integrity and inclusion only. Layer 1 artifact timestamp evidence is not required or claimed for this certification mode.",
+        "The original received_at_utc value is preserved. queued_for_layer2_at_utc records the later Layer 2 queueing time used to select this event for a block.",
+        "This event is validated for Layer 2-only integrity and inclusion. A Layer 1 artifact timestamp remains pending and is not part of this certification profile."
+      ],
+      "integrity_check": {
+        "algorithm": "SHA-256",
+        "status": "verified",
+        "verified_bytes": 4368,
+        "verified_sha256": "71cc094bcd77d0f31ab18fb8f0efd7214f8bd7b9ad596e9710a502e1e5293483",
+        "verification_scope": "Exact UTF-8 bytes fetched from the committed artifact on main"
+      },
+      "queued_for_layer2_at_utc": "2026-12-31T20:41:38Z",
+      "source_file": "MC-AUTH-000001.json"
+    }
+  ],
+  "event_count": 1,
+  "events_merkle_root": "72149750c341b1d8c623f5fb326482a04c3c4a1d698940d1a1038862d32880db",
+  "hash_algorithm": "SHA-256",
+  "canonicalization": "JSON sorted keys, compact UTF-8",
+  "block_hash": "9e5420e33efe05f8a26361df4ffa003ba044bfbabf184facd2e0f31a53709c99"
+}
