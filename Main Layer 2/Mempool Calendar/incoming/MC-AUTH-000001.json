@@ -20,7 +20,7 @@
   "received_at_utc": "2026-12-31T07:06:00Z",
   "source": "Author declaration prepared at the author's request in ChatGPT; author label supplied as LAEV.",
   "status": "received",
-  "validation_status": "pending",
+  "validation_status": "pending_layer1_timestamp_evidence",
   "layer1_timestamp": {
     "status": "pending",
     "block_id": null,
@@ -37,8 +37,17 @@
     "target_path": "Main Layer 2/hashpaper/MC-AUTH-000001/"
   },
   "notes": [
-    "This is an intake request only; it is not yet eligible for Layer 2 inclusion because Layer 1 timestamp evidence has not been issued or verified.",
-    "Do not change status to validated until the Layer 1 timestamp reference and proof have been verified.",
-    "The author's identity is declared as LAEV and has not been independently verified."
-  ]
+    "The artifact SHA-256 was recalculated from the exact UTF-8 bytes fetched from the committed file on main; the result is recorded in integrity_check.",
+    "This repository's current Time Chain Layer 1 generator creates NTP time-observation blocks but does not accept or bind an artifact hash to a Layer 1 block. No Layer 1 timestamp proof for this artifact can therefore be asserted from the current implementation.",
+    "Do not change status to validated until a real Layer 1 mechanism binds this artifact SHA-256 to a confirmed block and exposes verifiable proof/reference.",
+    "Layer 2 includes only events with status exactly validated. This event must remain queued until Layer 1 evidence exists.",
+    "The author's identity is declared as LAEV and has not been independently verified; the declaration document also remains unsigned pending the author's review."
+  ],
+  "integrity_check": {
+    "algorithm": "SHA-256",
+    "status": "verified",
+    "verified_bytes": 4368,
+    "verified_sha256": "71cc094bcd77d0f31ab18fb8f0efd7214f8bd7b9ad596e9710a502e1e5293483",
+    "verification_scope": "Exact UTF-8 bytes fetched from the committed artifact on main"
+  }
 }
