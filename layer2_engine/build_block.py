@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "Main Layer 2"
 POOL = BASE / "Mempool Calendar"
 TEMP = POOL / "temporary" / "current_block.json"
+TIMER = POOL / "timer.json"
 INCOMING = POOL / "incoming"
 MANIFEST = POOL / "manifest.json"
 BLOCKS = BASE / "blocks"
@@ -43,6 +44,58 @@ def load(path, default):
 def save(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def update_countdown(clock):
+    """Persist a 10-minute countdown derived from UTC cycle boundaries.
+
+    GitHub Actions cron is not a continuously running clock. This value is
+    recomputed on every scheduled/event-driven invocation from UTC timestamps.
+    """
+    minute = (clock.minute // 10) * 10
+    cycle_start = clock.replace(minute=minute, second=0, microsecond=0)
+    cycle_end = cycle_start + dt.timedelta(minutes=10)
+    remaining = max(0, int((cycle_end - clock).total_seconds() + 0.999))
+    state = load(TEMP, {})
+    active = state.get("active_block") if isinstance(state, dict) else None
+    if active and state.get("state") == "BUILDING":
+        cutoff = dt.datetime.fromisoformat(active["inclusion_cutoff_utc"].replace("Z", "+00:00"))
+        phase = "BUILD_WINDOW" if clock < cutoff else "CLOSING_DUE"
+        block_id = active.get("block_id")
+        block_started = active.get("window_started_at_utc")
+        block_cutoff = active.get("inclusion_cutoff_utc")
+    elif clock.minute % 10 < 5 and state.get("state") != "BUILDING":
+        phase = "READY_TO_OPEN"
+        block_id = None
+        block_started = None
+        block_cutoff = None
+    else:
+        phase = "WAITING_NEXT_CYCLE"
+        block_id = None
+        block_started = None
+        block_cutoff = None
+
+    timer = {
+        "schema_version": "1.0.0",
+        "chain": "MAIN_LAYER_2",
+        "timer_type": "PERSISTED_10_MINUTE_CYCLE_COUNTDOWN",
+        "duration_seconds": 600,
+        "cycle_started_at_utc": iso(cycle_start),
+        "next_cycle_at_utc": iso(cycle_end),
+        "updated_at_utc": iso(clock),
+        "remaining_seconds": remaining,
+        "remaining_display": f"{remaining // 60:02d}:{remaining % 60:02d}",
+        "phase": phase,
+        "active_block_id": block_id,
+        "build_window_started_at_utc": block_started,
+        "inclusion_cutoff_utc": block_cutoff,
+        "execution_note": "Countdown is timestamp-derived and refreshed by GitHub Actions runs; it is not a continuously running process."
+    }
+    save(TIMER, timer)
+    if isinstance(state, dict):
+        state["cycle_timer"] = timer
+        save(TEMP, state)
+    print(f"Layer 2 countdown: {timer['remaining_display']} remaining; phase={phase}; next cycle={timer['next_cycle_at_utc']}")
 
 def phase_for(clock):
     """Choose a phase from persisted state, not an exact cron minute.
@@ -218,5 +271,6 @@ def main():
         refresh_block()
     else:
         print(f"Outside Layer 2 transition minute ({iso(clock)}); no action.")
+    update_countdown(now())
 if __name__=="__main__":
     main()
