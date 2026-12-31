@@ -1,0 +1,46 @@
+name: Main Layer 2 watchdog and automatic recovery
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: main-layer-2-watchdog
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Detect active Layer 2 cycle and recover if stopped
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const workflow_id = 'main-layer-2-block.yml';
+
+            const runsResponse = await github.rest.actions.listWorkflowRuns({
+              owner, repo, workflow_id, per_page: 20
+            });
+            const activeRuns = runsResponse.data.workflow_runs.filter(run =>
+              ['queued', 'in_progress', 'waiting', 'pending'].includes(run.status)
+            );
+
+            if (activeRuns.length > 0) {
+              core.info('Layer 2 worker is already queued or running; no duplicate dispatch.');
+              return;
+            }
+
+            // No active worker means the self-dispatch chain stopped or has not
+            // been bootstrapped. Start a worker; it resumes from persisted state.
+            await github.rest.actions.createWorkflowDispatch({
+              owner, repo, workflow_id, ref: 'main',
+              inputs: { recovery: 'true' }
+            });
+            core.notice('Layer 2 recovery dispatch accepted.');
