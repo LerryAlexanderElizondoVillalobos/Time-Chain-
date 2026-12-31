@@ -45,14 +45,31 @@ def save(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 def phase_for(clock):
+    """Choose a phase from persisted state, not an exact cron minute.
+
+    This makes delayed/restarted scheduled runs resume an active block:
+    refresh before its persisted cutoff, close at/after the cutoff, and
+    open a new block during the first five minutes of a 10-minute slot.
+    """
     manual = os.getenv("MANUAL_PHASE", "")
     event_name = os.getenv("EVENT_NAME", "")
     if event_name == "push":
         return "refresh"
     if manual in ("open", "close"):
         return manual
-    # UTC :00 starts the 10-minute cycle; UTC :05 closes its intake window.
-    return "open" if clock.minute % 10 == 0 else "close" if clock.minute % 10 == 5 else "noop"
+
+    state = load(TEMP, None)
+    active = state.get("active_block") if isinstance(state, dict) else None
+    if state and state.get("state") == "BUILDING" and active:
+        cutoff = dt.datetime.fromisoformat(
+            active["inclusion_cutoff_utc"].replace("Z", "+00:00")
+        )
+        return "refresh" if clock < cutoff else "close"
+
+    # If a scheduled run starts late but still within the 5-minute intake
+    # window, open the slot using its rounded 10-minute boundary. Never open
+    # halfway through a slot after its intake window has already elapsed.
+    return "open" if clock.minute % 10 < 5 else "noop"
 
 def open_block(clock):
     existing = load(TEMP, None)
