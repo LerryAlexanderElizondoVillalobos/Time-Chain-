@@ -1,0 +1,66 @@
+name: Iniciar proyecto
+
+on:
+  workflow_dispatch:
+    inputs:
+      nombre:
+        description: Nombre del proyecto
+        required: true
+        type: string
+      pais:
+        description: País de construcción
+        required: true
+        type: string
+      ciudad:
+        description: Ciudad de la construcción
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: iniciar-proyecto
+  cancel-in-progress: false
+
+jobs:
+  crear-proyecto:
+    name: Crear carpeta inicial del proyecto
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener repositorio
+        uses: actions/checkout@v4
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ejecutar script de inicialización
+        env:
+          PROJECT_NAME: ${{ inputs.nombre }}
+          PROJECT_COUNTRY: ${{ inputs.pais }}
+          PROJECT_CITY: ${{ inputs.ciudad }}
+        run: |
+          python scripts/iniciar_proyecto.py \
+            --nombre "$PROJECT_NAME" \
+            --pais "$PROJECT_COUNTRY" \
+            --ciudad "$PROJECT_CITY" | tee project-init-result.json
+          cat project-init-result.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Guardar carpeta y README
+        env:
+          PROJECT_NAME: ${{ inputs.nombre }}
+        run: |
+          PROJECT_DIR="Proyecto $PROJECT_NAME"
+          if [ -d "$PROJECT_DIR" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- "$PROJECT_DIR"
+            if ! git diff --cached --quiet; then
+              git commit -m "Initialize project"
+              git push
+            else
+              echo "No hay cambios nuevos para guardar."
+            fi
+          else
+            echo "No se encontró el directorio esperado."
+            exit 1
+          fi
