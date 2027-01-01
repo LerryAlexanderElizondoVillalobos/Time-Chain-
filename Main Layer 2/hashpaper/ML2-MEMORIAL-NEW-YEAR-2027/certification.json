@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "certification_type": "MAIN_LAYER_2_ARTIFACT_INTEGRITY_AND_INCLUSION",
-  "event_id": "MC-ML2-000140-NEWYEAR-2027",
+  "event_id": "MC-ML2-000141-NEWYEAR-2027",
   "artifact_id": "ML2-MEMORIAL-NEW-YEAR-2027",
   "title": "Feliz Año Nuevo 2027 — en memoria de Satoshi Nakamoto",
   "author": "LAEV",
@@ -16,7 +16,7 @@
   "integrity_verification": {
     "algorithm": "SHA-256",
     "status": "verified",
-    "verified_at_utc": "2027-01-01T06:03:22Z",
+    "verified_at_utc": "2027-01-01T06:11:00Z",
     "scope": "Exact bytes of the source artifact and archived Hashpaper copy"
   },
   "layer1_timestamp_evidence": {
@@ -26,17 +26,17 @@
   "layer2_registration": {
     "status": "included",
     "chain": "MAIN_LAYER_2",
-    "block_id": "ML2-000000000140",
-    "block_number": 140,
-    "block_hash": "a0906aaff836599edec8f95f371118650a4c323c129dd14ba41695556ed59b30",
-    "block_file": "../../blocks/000000000140_ML2-000000000140.json",
-    "event_id": "MC-ML2-000140-NEWYEAR-2027",
+    "block_id": "ML2-000000000141",
+    "block_number": 141,
+    "block_hash": "36bad219a87e6c01560087cbff6e947b0dff05fa32ab9045b9317b8a9f9ccfb9",
+    "block_file": "../../blocks/000000000141_ML2-000000000141.json",
+    "event_id": "MC-ML2-000141-NEWYEAR-2027",
     "event_index": 0,
     "event_count": 1,
-    "events_merkle_root": "71c482c65b5de7419eee86cf068ad3247c4a7bfee1d2493d87d7ea8128ef734e",
+    "events_merkle_root": "ce7a0f003b72286e3b45f2e8cbaba4500009df2dd2aa4cd44e0d9d11a4951bc1",
     "verification_note": "Inclusion can be checked by locating the event in the referenced immutable block and recomputing its canonical SHA-256 block hash. The Merkle root is recorded, but no per-event Merkle path is supplied."
   },
-  "certified_at_utc": "2027-01-01T06:03:22Z",
+  "certified_at_utc": "2027-01-01T06:11:00Z",
   "status": "CERTIFIED_LAYER_2_ONLY",
   "limitations": [
     "This record proves repository-level artifact integrity and records inclusion in a Main Layer 2 block.",
