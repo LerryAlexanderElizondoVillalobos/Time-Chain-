@@ -35,32 +35,44 @@ jobs:
         with:
           python-version: "3.12"
       - name: Ejecutar script de inicialización
+        id: init
         env:
           PROJECT_NAME: ${{ inputs.nombre }}
           PROJECT_COUNTRY: ${{ inputs.pais }}
           PROJECT_CITY: ${{ inputs.ciudad }}
         run: |
-          python scripts/iniciar_proyecto.py \
+          set -euo pipefail
+          if python scripts/iniciar_proyecto.py \
             --nombre "$PROJECT_NAME" \
             --pais "$PROJECT_COUNTRY" \
-            --ciudad "$PROJECT_CITY" | tee project-init-result.json
-          cat project-init-result.json >> "$GITHUB_STEP_SUMMARY"
-      - name: Guardar carpeta y README
-        env:
-          PROJECT_NAME: ${{ inputs.nombre }}
-        run: |
-          PROJECT_DIR="Proyecto $PROJECT_NAME"
-          if [ -d "$PROJECT_DIR" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -- "$PROJECT_DIR"
-            if ! git diff --cached --quiet; then
-              git commit -m "Initialize project"
-              git push
-            else
-              echo "No hay cambios nuevos para guardar."
-            fi
+            --ciudad "$PROJECT_CITY" > project-init-result.json; then
+            cat project-init-result.json
+            cat project-init-result.json >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "No se encontró el directorio esperado."
+            cat project-init-result.json
+            cat project-init-result.json >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
+          STATUS="$(python -c 'import json; print(json.load(open("project-init-result.json", encoding="utf-8"))["status"])')"
+          PROJECT_DIR="$(python -c 'import json; print(json.load(open("project-init-result.json", encoding="utf-8")).get("project_directory", ""))')"
+          echo "status=$STATUS" >> "$GITHUB_OUTPUT"
+          echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+          if [ "$STATUS" = "CREATED" ]; then
+            test -f "$PROJECT_DIR/README.md"
+          elif [ "$STATUS" = "ALREADY_EXISTS" ]; then
+            echo "El destino ya existe; no se sobrescribió." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Estado inesperado: $STATUS" >&2
+            exit 1
+          fi
+      - name: Guardar carpeta y README
+        if: steps.init.outputs.status == 'CREATED'
+        env:
+          PROJECT_DIR: ${{ steps.init.outputs.project_dir }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+users.noreply.github.com"
+          git add -- "$PROJECT_DIR"
+          git commit -m "Initialize project"
+          git push
