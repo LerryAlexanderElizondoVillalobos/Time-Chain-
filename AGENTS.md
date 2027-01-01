@@ -33,3 +33,30 @@ Cuando el usuario escriba «iniciar proyecto» o una instrucción inequívoca eq
 ## Fuente de verdad
 
 El protocolo funcional es `Protocolos/WORKFLOW_INICIAR_PROYECTO.md`; la implementación de validación y creación es `scripts/iniciar_proyecto.py`. Ante discrepancias, detén la operación y explica el conflicto en lugar de improvisar.
+
+
+## Segunda acción: crear Directorio Institucional
+
+Cuando el usuario solicite «crear Directorio Institucional», «generar directorio institucional» o equivalente:
+1. Lee `Protocolos/WORKFLOW_DIRECTORIO_INSTITUCIONAL.md`.
+2. Lee `scripts/crear_directorio_institucional.py`.
+3. Identifica el proyecto objetivo. Si existe más de uno y no está indicado, pregunta cuál.
+4. Ejecuta `python scripts/crear_directorio_institucional.py --proyecto "Proyecto <Nombre>"`.
+5. El script obtiene país y ciudad exclusivamente del README del proyecto.
+6. Verifica el resultado y reporta el estado real.
+
+## Fase posterior: completar información institucional
+
+La estructura creada es una plantilla vacía. No afirmes que contiene instituciones verificadas.
+El completado se realizará mediante una solicitud de trabajo de GitHub dirigida a un agente autorizado. La tarea debe delimitar carpeta, jurisdicción, fuentes oficiales, campos requeridos, criterios de verificación y entregables. Una Issue por sí sola no activa automáticamente ChatGPT/Codex: debe existir una integración configurada.
+
+## Límites adicionales
+
+- No usar la ubicación del dispositivo como jurisdicción del proyecto.
+- No sobrescribir información institucional existente.
+- No modificar Layer 1, Layer 2, Time Chain ni sus workflows existentes.
+- No afirmar que GitHub fue actualizado sin verificar el commit o el cambio remoto.
+
+## Fuentes de verdad adicionales
+
+- Directorio institucional: `Protocolos/WORKFLOW_DIRECTORIO_INSTITUCIONAL.md` y `scripts/crear_directorio_institucional.py`.
