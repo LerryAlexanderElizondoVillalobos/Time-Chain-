@@ -1,32 +1,36 @@
 {
   "schema_version": "1.0.0",
   "chain": "MAIN_LAYER_2",
-  "state": "CLOSED",
-  "cycle_started_at_utc": "2027-01-01T22:02:07Z",
-  "active_block": null,
+  "state": "BUILDING",
+  "cycle_started_at_utc": "2027-01-01T22:12:17Z",
+  "active_block": {
+    "block_id": "ML2-000000000236",
+    "block_number": 236,
+    "window_started_at_utc": "2027-01-01T22:12:17Z",
+    "inclusion_cutoff_utc": "2027-01-01T22:17:17Z",
+    "events": []
+  },
   "build_window": {
     "duration_minutes": 5,
-    "started_at_utc": "2027-01-01T22:02:07Z",
-    "inclusion_cutoff_utc": "2027-01-01T22:07:07Z"
+    "started_at_utc": "2027-01-01T22:12:17Z",
+    "inclusion_cutoff_utc": "2027-01-01T22:17:17Z"
   },
-  "frozen_at_utc": "2027-01-01T22:07:07Z",
+  "frozen_at_utc": null,
   "note": "Temporary Layer 2 block. It is not finalized until the close phase succeeds.",
   "cycle_timer": {
     "schema_version": "1.0.0",
     "chain": "MAIN_LAYER_2",
     "timer_type": "PERSISTED_10_MINUTE_CYCLE_COUNTDOWN",
     "duration_seconds": 600,
-    "cycle_started_at_utc": "2027-01-01T22:02:07Z",
-    "next_cycle_at_utc": "2027-01-01T22:12:07Z",
-    "updated_at_utc": "2027-01-01T22:07:07Z",
-    "remaining_seconds": 300,
-    "remaining_display": "05:00",
-    "phase": "WAITING_NEXT_CYCLE",
-    "active_block_id": null,
-    "build_window_started_at_utc": null,
-    "inclusion_cutoff_utc": null,
+    "cycle_started_at_utc": "2027-01-01T22:12:17Z",
+    "next_cycle_at_utc": "2027-01-01T22:22:17Z",
+    "updated_at_utc": "2027-01-01T22:12:17Z",
+    "remaining_seconds": 600,
+    "remaining_display": "10:00",
+    "phase": "BUILD_WINDOW",
+    "active_block_id": "ML2-000000000236",
+    "build_window_started_at_utc": "2027-01-01T22:12:17Z",
+    "inclusion_cutoff_utc": "2027-01-01T22:17:17Z",
     "execution_note": "Countdown is timestamp-derived and refreshed by GitHub Actions runs; it is not a continuously running process."
-  },
-  "finalized_block_file": "../blocks/000000000235_ML2-000000000235.json",
-  "finalized_block_hash": "42e47f215e78ed379ce97acd5bfae992aec2b8f9d9ba1f46c0523905d9264423"
+  }
 }
