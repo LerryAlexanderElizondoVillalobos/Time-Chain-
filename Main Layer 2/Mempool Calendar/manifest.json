@@ -897,6 +897,12 @@
       "block_id": "ML2-000000000148",
       "file": "000000000148_ML2-000000000148.json",
       "block_hash": "e9a8850dd15a6ced284001743ef7eda0ed2819f6b9eaedde75032138f53f8d71"
+    },
+    {
+      "block_number": 149,
+      "block_id": "ML2-000000000149",
+      "file": "000000000149_ML2-000000000149.json",
+      "block_hash": "a71a2f50c9a24f7c271a9c760c458632075ae5843478b446b2d547f0ec7d0e47"
     }
   ]
 }
