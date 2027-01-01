@@ -9,6 +9,7 @@
 - ysequeira@atenasmuni.go.cr — Bienes Inmuebles.
 - projas@atenasmuni.go.cr — Bienes Inmuebles.
 - ars.atenas@misalud.go.cr — Área Rectora de Salud.
+- icelec@ice.go.cr — Agencia ICE Atenas (electricidad y telecomunicaciones).
 
 ## Nacionales
 - infoapc@cfia.or.cr — CFIA / APC.
@@ -26,4 +27,4 @@
 - secretariageneral@setena.go.cr — SETENA.
 - integridaddeductos@recope.go.cr — RECOPE.
 
-No usar este listado como sustituto de la ficha institucional; validar vigencia y finalidad del correo antes de enviar documentación sensible.
+Validar vigencia y finalidad del correo antes de enviar documentación sensible. Los contactos directos de ASADAS están pendientes de confirmar según la comunidad del inmueble.

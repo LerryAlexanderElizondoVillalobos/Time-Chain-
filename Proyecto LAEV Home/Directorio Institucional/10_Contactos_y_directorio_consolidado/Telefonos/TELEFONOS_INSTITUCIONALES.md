@@ -9,4 +9,7 @@
 - SETENA: 2234-3420.
 - RECOPE — Integridad de Ductos: 2550-3580 / 2550-3107.
 
+El directorio oficial del ICE lista una agencia en Atenas, 200 m norte de los Tribunales de Justicia, con servicios de electricidad y telecomunicaciones y correo icelec@ice.go.cr; no publica un teléfono directo en la ficha consultada:
+https://www.grupoice.com/wps/portal/ICE/contactenos/agenciasytiendas/
+
 **Advertencia:** extensiones y horarios pueden cambiar; confirmar en el directorio oficial.
