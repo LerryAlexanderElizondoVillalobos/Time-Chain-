@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "chain": {
+    "chain_id": "MAIN_LAYER_2",
+    "protocol_version": "1.0.0"
+  },
+  "block": {
+    "block_id": "ML2-000000000144",
+    "block_number": 144,
+    "window_started_at_utc": "2027-01-01T06:36:30Z",
+    "inclusion_cutoff_utc": "2027-01-01T06:41:30Z",
+    "closed_at_utc": "2027-01-01T06:41:30Z",
+    "created_at_utc": "2027-01-01T06:41:30Z"
+  },
+  "previous_block_hash": "6ae725d17555938fb55f7264c784d87d8165f3ec43896e4976cb6d90b4190de3",
+  "layer_1_head_reference": {
+    "block_id": "TC-000000000429-33871d5dfaeb",
+    "block_hash": "725778f30c7b3297b7be630e2ce7091a50e8c477f49573d08ee454792b0880c7",
+    "created_at_utc": "2027-01-01T06:38:42.647845Z",
+    "note": "Latest Layer 1 head observed at finalization; this reference is not a cryptographic proof verification."
+  },
+  "events": [
+    {
+      "schema_version": "1.0.0",
+      "event_id": "MC-ML2-000144-NEWYEAR-2027",
+      "event_type": "MEMORIAL_DECLARATION",
+      "title": "Feliz Año Nuevo 2027 — De parte de LAEV",
+      "description": "En memoria de Satoshi Nakamoto y del legado que se construye.",
+      "author": "LAEV",
+      "received_at_utc": "2027-01-01T06:37:15Z",
+      "queued_for_layer2_at_utc": "2027-01-01T06:37:15Z",
+      "status": "validated",
+      "validation_scope": "MAIN_LAYER_2_ONLY",
+      "artifact_id": "ML2-MEMORIAL-NEW-YEAR-2027",
+      "artifact_sha256": "92b39daf9a13040268a6fca19140dcfacdce9fe30581100cdb6153e161eb5688",
+      "artifact": {
+        "path": "Main Layer 2/artifacts/ML2-MEMORIAL-NEW-YEAR-2027.md",
+        "filename": "ML2-MEMORIAL-NEW-YEAR-2027.md",
+        "media_type": "text/markdown",
+        "sha256": "92b39daf9a13040268a6fca19140dcfacdce9fe30581100cdb6153e161eb5688",
+        "byte_length": 607
+      },
+      "layer_1_reference": {
+        "status": "not_claimed",
+        "note": "This is a Layer 2-only memorial declaration. No Layer 1 timestamp or proof is asserted."
+      },
+      "message": "Feliz Año Nuevo de parte de LAEV. En memoria de Satoshi Nakamoto y del legado que se construye.",
+      "source_file": "MC-ML2-000144-NEWYEAR-2027.json"
+    }
+  ],
+  "event_count": 1,
+  "events_merkle_root": "64ac4812867c2a4866dbab192a474ad3b512e7dc7760c56e8df5c9bec6fbb12c",
+  "hash_algorithm": "SHA-256",
+  "canonicalization": "JSON sorted keys, compact UTF-8",
+  "block_hash": "3813584999a0cb723867bef3e7c2b772e1e367976279f3ca0f2d22178fee110a"
+}
