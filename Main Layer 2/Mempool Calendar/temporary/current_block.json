@@ -1,32 +1,36 @@
 {
   "schema_version": "1.0.0",
   "chain": "MAIN_LAYER_2",
-  "state": "CLOSED",
-  "cycle_started_at_utc": "2027-01-01T09:29:16Z",
-  "active_block": null,
+  "state": "BUILDING",
+  "cycle_started_at_utc": "2027-01-01T09:39:23Z",
+  "active_block": {
+    "block_id": "ML2-000000000162",
+    "block_number": 162,
+    "window_started_at_utc": "2027-01-01T09:39:23Z",
+    "inclusion_cutoff_utc": "2027-01-01T09:44:23Z",
+    "events": []
+  },
   "build_window": {
     "duration_minutes": 5,
-    "started_at_utc": "2027-01-01T09:29:16Z",
-    "inclusion_cutoff_utc": "2027-01-01T09:34:16Z"
+    "started_at_utc": "2027-01-01T09:39:23Z",
+    "inclusion_cutoff_utc": "2027-01-01T09:44:23Z"
   },
-  "frozen_at_utc": "2027-01-01T09:34:16Z",
+  "frozen_at_utc": null,
   "note": "Temporary Layer 2 block. It is not finalized until the close phase succeeds.",
   "cycle_timer": {
     "schema_version": "1.0.0",
     "chain": "MAIN_LAYER_2",
     "timer_type": "PERSISTED_10_MINUTE_CYCLE_COUNTDOWN",
     "duration_seconds": 600,
-    "cycle_started_at_utc": "2027-01-01T09:29:16Z",
-    "next_cycle_at_utc": "2027-01-01T09:39:16Z",
-    "updated_at_utc": "2027-01-01T09:34:16Z",
-    "remaining_seconds": 300,
-    "remaining_display": "05:00",
-    "phase": "READY_TO_OPEN",
-    "active_block_id": null,
-    "build_window_started_at_utc": null,
-    "inclusion_cutoff_utc": null,
+    "cycle_started_at_utc": "2027-01-01T09:39:23Z",
+    "next_cycle_at_utc": "2027-01-01T09:49:23Z",
+    "updated_at_utc": "2027-01-01T09:39:23Z",
+    "remaining_seconds": 600,
+    "remaining_display": "10:00",
+    "phase": "BUILD_WINDOW",
+    "active_block_id": "ML2-000000000162",
+    "build_window_started_at_utc": "2027-01-01T09:39:23Z",
+    "inclusion_cutoff_utc": "2027-01-01T09:44:23Z",
     "execution_note": "Countdown is timestamp-derived and refreshed by GitHub Actions runs; it is not a continuously running process."
-  },
-  "finalized_block_file": "../blocks/000000000161_ML2-000000000161.json",
-  "finalized_block_hash": "b975e4ba7e4ae434e5e7da123a2635ccb60efac9b8c13aed6731d3937899d506"
+  }
 }
