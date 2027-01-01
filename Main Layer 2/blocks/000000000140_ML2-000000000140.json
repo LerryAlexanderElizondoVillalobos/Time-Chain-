@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "chain": {
+    "chain_id": "MAIN_LAYER_2",
+    "protocol_version": "1.0.0"
+  },
+  "block": {
+    "block_id": "ML2-000000000140",
+    "block_number": 140,
+    "window_started_at_utc": "2027-01-01T05:58:22Z",
+    "inclusion_cutoff_utc": "2027-01-01T06:03:22Z",
+    "closed_at_utc": "2027-01-01T06:03:22Z",
+    "created_at_utc": "2027-01-01T06:03:22Z"
+  },
+  "previous_block_hash": "481593d3d92075ca54e86b2a796959b88d5deb488b37fbc4389812590adc839e",
+  "layer_1_head_reference": {
+    "block_id": "TC-000000000422-1ac96d22c8aa",
+    "block_hash": "e6e9f965460bf62f9b6e499b8c5f12f4f4f79a9e502dac42ccfe6ea216735da3",
+    "created_at_utc": "2027-01-01T06:00:11.117822Z",
+    "note": "Latest Layer 1 head observed at finalization; this reference is not a cryptographic proof verification."
+  },
+  "events": [
+    {
+      "schema_version": "1.0.0",
+      "event_id": "MC-ML2-000140-NEWYEAR-2027",
+      "event_type": "MEMORIAL_MESSAGE",
+      "title": "Feliz Año Nuevo 2027 — en memoria de Satoshi Nakamoto",
+      "author": "LAEV",
+      "description": "Mensaje conmemorativo de Año Nuevo y reconocimiento del legado que se construye.",
+      "received_at_utc": "2027-01-01T06:01:34Z",
+      "queued_for_layer2_at_utc": "2027-01-01T06:01:34Z",
+      "status": "validated",
+      "artifact_id": "ML2-MEMORIAL-NEW-YEAR-2027",
+      "artifact": {
+        "filename": "ML2-MEMORIAL-NEW-YEAR-2027.md",
+        "media_type": "text/markdown",
+        "path": "Main Layer 2/artifacts/ML2-MEMORIAL-NEW-YEAR-2027.md",
+        "sha256": "92b39daf9a13040268a6fca19140dcfacdce9fe30581100cdb6153e161eb5688",
+        "byte_length": 607
+      },
+      "layer_1_timestamp_evidence": {
+        "status": "not_claimed",
+        "note": "Solicitud conmemorativa registrada para inclusión en Main Layer 2; no se presenta como prueba de timestamp de Layer 1."
+      },
+      "source_file": "MC-ML2-000140-NEWYEAR-2027.json"
+    }
+  ],
+  "event_count": 1,
+  "events_merkle_root": "71c482c65b5de7419eee86cf068ad3247c4a7bfee1d2493d87d7ea8128ef734e",
+  "hash_algorithm": "SHA-256",
+  "canonicalization": "JSON sorted keys, compact UTF-8",
+  "block_hash": "a0906aaff836599edec8f95f371118650a4c323c129dd14ba41695556ed59b30"
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "certification_type": "MAIN_LAYER_2_ARTIFACT_INTEGRITY_AND_INCLUSION",
+  "event_id": "MC-ML2-000140-NEWYEAR-2027",
+  "artifact_id": "ML2-MEMORIAL-NEW-YEAR-2027",
+  "title": "Feliz Año Nuevo 2027 — en memoria de Satoshi Nakamoto",
+  "author": "LAEV",
+  "artifact": {
+    "filename": "ML2-MEMORIAL-NEW-YEAR-2027.md",
+    "media_type": "text/markdown",
+    "sha256": "92b39daf9a13040268a6fca19140dcfacdce9fe30581100cdb6153e161eb5688",
+    "byte_length": 607,
+    "original_repository_path": "Main Layer 2/artifacts/ML2-MEMORIAL-NEW-YEAR-2027.md",
+    "hashpaper_copy_path": "artifact/ML2-MEMORIAL-NEW-YEAR-2027.md"
+  },
+  "integrity_verification": {
+    "algorithm": "SHA-256",
+    "status": "verified",
+    "verified_at_utc": "2027-01-01T06:03:22Z",
+    "scope": "Exact bytes of the source artifact and archived Hashpaper copy"
+  },
+  "layer1_timestamp_evidence": {
+    "status": "not_claimed",
+    "note": "This certification does not assert a Layer 1 artifact timestamp or proof."
+  },
+  "layer2_registration": {
+    "status": "included",
+    "chain": "MAIN_LAYER_2",
+    "block_id": "ML2-000000000140",
+    "block_number": 140,
+    "block_hash": "a0906aaff836599edec8f95f371118650a4c323c129dd14ba41695556ed59b30",
+    "block_file": "../../blocks/000000000140_ML2-000000000140.json",
+    "event_id": "MC-ML2-000140-NEWYEAR-2027",
+    "event_index": 0,
+    "event_count": 1,
+    "events_merkle_root": "71c482c65b5de7419eee86cf068ad3247c4a7bfee1d2493d87d7ea8128ef734e",
+    "verification_note": "Inclusion can be checked by locating the event in the referenced immutable block and recomputing its canonical SHA-256 block hash. The Merkle root is recorded, but no per-event Merkle path is supplied."
+  },
+  "certified_at_utc": "2027-01-01T06:03:22Z",
+  "status": "CERTIFIED_LAYER_2_ONLY",
+  "limitations": [
+    "This record proves repository-level artifact integrity and records inclusion in a Main Layer 2 block.",
+    "It is not a Layer 1 timestamp certificate, independent identity verification, digital signature, or legal determination of authorship.",
+    "The declared author identity remains as supplied in the intake event."
+  ]
+}
