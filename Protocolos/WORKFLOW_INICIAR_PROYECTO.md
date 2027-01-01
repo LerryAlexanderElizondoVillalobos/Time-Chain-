@@ -1,28 +1,29 @@
 # Workflow — Iniciar proyecto
 
 ## Objetivo
-Definir el primer procedimiento de inicialización de un proyecto dentro de este repositorio, sin modificar Layer 1, Layer 2 ni sus automatizaciones existentes.
+Definir el procedimiento mínimo de inicialización de un proyecto dentro de este repositorio, sin modificar Layer 1, Layer 2 ni sus automatizaciones existentes.
 
-## Frase de activación
-Cuando el cliente solicite a ChatGPT «iniciar proyecto», el asistente debe:
+## Activación desde Codex
+El archivo `/AGENTS.md` es la instrucción de entrada para Codex y los agentes compatibles que cargan instrucciones del repositorio. Cuando el usuario escriba «iniciar proyecto», el agente debe seguir este protocolo automáticamente.
 
-1. Leer este protocolo antes de realizar cualquier operación.
-2. Identificar el repositorio objetivo y la rama autorizada.
-3. Consultar el procedimiento de preguntas implementado en scripts/iniciar_proyecto.py (modo --preguntas).
-4. Enviar al cliente, en un mensaje de ChatGPT, exactamente estas tres preguntas:
+## Secuencia obligatoria
+1. Leer este protocolo y el script `scripts/iniciar_proyecto.py`.
+2. Ejecutar desde la raíz del repositorio `python scripts/iniciar_proyecto.py --preguntas`.
+3. Presentar al usuario exactamente estas tres preguntas:
    - Nombre del proyecto:
    - País de construcción:
    - Ciudad de la construcción:
-5. Esperar la respuesta del cliente. No inventar, completar ni inferir datos.
-6. Cuando reciba las tres respuestas, validarlas y solicitar la creación del proyecto mediante el modo de ejecución con los tres valores.
-7. Confirmar al cliente el resultado real de la operación.
+4. Esperar la respuesta. No inferir, completar ni reutilizar valores de otras conversaciones.
+5. Validar que los tres campos estén presentes y no vacíos.
+6. Ejecutar el script con `--nombre`, `--pais` y `--ciudad`, usando los tres valores recibidos.
+7. Verificar la salida y el contenido del README. Si el entorno permite escribir en el repositorio remoto, publicar el cambio mediante el mecanismo Git autorizado.
+8. Confirmar el resultado real. No afirmar que GitHub fue actualizado si solo se creó un archivo local.
 
 ## Contrato de entrada
-Se requieren tres datos no vacíos: nombre_proyecto, pais_construccion y ciudad_construccion. No se solicitan todavía provincia, dirección, cliente, arquitecto, fechas ni otros datos.
+Se requieren tres datos no vacíos: nombre_proyecto, pais_construccion y ciudad_construccion. No se solicitan provincia, dirección, cliente, arquitecto, fechas ni otros datos en esta fase.
 
 ## Resultado esperado
-Crear una carpeta en la raíz con el nombre "Proyecto <Nombre del proyecto>".
-Dentro crear únicamente README.md con este contenido:
+Crear en la raíz una carpeta con el nombre `Proyecto <Nombre del proyecto>`. Dentro debe existir únicamente `README.md` con este contenido:
 
     # <Nombre del proyecto>
 
@@ -30,20 +31,16 @@ Dentro crear únicamente README.md con este contenido:
 
     **Ciudad de construcción:** <Ciudad>
 
-El script debe convertir caracteres no permitidos en nombres de carpeta, conservar el nombre legible en el README y evitar sobrescribir una carpeta preexistente.
+El script normaliza caracteres no permitidos en el nombre de carpeta, conserva el nombre original en el README y no sobrescribe un destino existente.
 
 ## Estados
-- PENDING_INPUT: faltan respuestas.
-- CREATED: carpeta y README creados.
-- ALREADY_EXISTS: el destino ya existe; no se sobrescribe.
-- ERROR: ocurrió un error; no afirmar que el proyecto fue creado.
+- `PENDING_INPUT`: faltan respuestas.
+- `CREATED`: carpeta y README creados.
+- `ALREADY_EXISTS`: el destino ya existe; no se sobrescribe.
+- `ERROR`: ocurrió un error; no afirmar que el proyecto fue creado.
 
-## Responsabilidades de ChatGPT y GitHub
-El protocolo define el comportamiento conversacional: ChatGPT presenta las preguntas y recoge la respuesta del cliente. El script implementa la validación y la creación de archivos.
-
-Una llamada de lectura a GitHub no ejecuta por sí sola código Python. Para ejecutar el script dentro de GitHub se utiliza el workflow manual .github/workflows/iniciar-proyecto.yml, que recibe los tres campos y ejecuta el script. El resultado queda registrado en el resumen de GitHub Actions.
-
-ChatGPT solo debe decir que el proyecto fue creado después de recibir confirmación verificable de la ejecución. No debe afirmar que el workflow fue despachado si no dispone de una herramienta de despacho habilitada.
+## Ejecución alternativa mediante GitHub Actions
+El workflow `.github/workflows/iniciar-proyecto.yml` es una alternativa manual. Recibe los tres campos mediante `workflow_dispatch`, ejecuta el mismo script y guarda el resultado en el resumen de la ejecución. No se activa automáticamente por escribir «iniciar proyecto» en ChatGPT o Codex. Solo debe despacharse mediante una herramienta autorizada que realmente soporte el despacho.
 
 ## Regla de alcance
-Esta primera implementación no modifica ni activa workflows de Time Chain. No crea estructuras adicionales ni incorpora automatizaciones de arquitectura. Su único resultado funcional es la carpeta del proyecto y su README inicial.
+Esta implementación no modifica ni activa workflows de Time Chain, Layer 1 o Layer 2. Su único resultado funcional es la carpeta del proyecto y su README inicial.
