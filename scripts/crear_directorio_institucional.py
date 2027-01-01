@@ -102,12 +102,24 @@ def parse_header(readme: Path) -> tuple[str, str]:
 
 
 def resolve_project_dir(value: str | None, root: Path) -> Path:
+    root = root.resolve()
     if value:
         project = Path(value)
-        return project.resolve() if project.is_absolute() else (root / project).resolve()
+        resolved = project.resolve() if project.is_absolute() else (root / project).resolve()
+        # Impide que una ruta absoluta, ../ o un enlace simbólico desvíe
+        # la operación fuera de la raíz autorizada del repositorio.
+        try:
+            resolved.relative_to(root)
+        except ValueError as exc:
+            raise ValueError(
+                "El proyecto debe estar dentro de la raíz indicada por --root."
+            ) from exc
+        if not resolved.is_dir():
+            raise NotADirectoryError(f"No existe la carpeta del proyecto: {resolved}")
+        return resolved
 
     candidates = sorted(
-        path.parent for path in root.glob("Proyecto */README.md")
+        path.parent.resolve() for path in root.glob("Proyecto */README.md")
         if path.parent.is_dir()
     )
     if len(candidates) != 1:
