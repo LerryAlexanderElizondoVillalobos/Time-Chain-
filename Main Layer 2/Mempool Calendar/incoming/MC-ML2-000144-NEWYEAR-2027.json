@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "event_id": "MC-ML2-000144-NEWYEAR-2027",
+  "event_type": "MEMORIAL_DECLARATION",
+  "title": "Feliz Año Nuevo 2027 — De parte de LAEV",
+  "description": "En memoria de Satoshi Nakamoto y del legado que se construye.",
+  "author": "LAEV",
+  "received_at_utc": "2027-01-01T06:37:15Z",
+  "queued_for_layer2_at_utc": "2027-01-01T06:37:15Z",
+  "status": "validated",
+  "validation_scope": "MAIN_LAYER_2_ONLY",
+  "artifact_id": "ML2-MEMORIAL-NEW-YEAR-2027",
+  "artifact_sha256": "92b39daf9a13040268a6fca19140dcfacdce9fe30581100cdb6153e161eb5688",
+  "artifact": {
+    "path": "Main Layer 2/artifacts/ML2-MEMORIAL-NEW-YEAR-2027.md",
+    "filename": "ML2-MEMORIAL-NEW-YEAR-2027.md",
+    "media_type": "text/markdown",
+    "sha256": "92b39daf9a13040268a6fca19140dcfacdce9fe30581100cdb6153e161eb5688",
+    "byte_length": 607
+  },
+  "layer_1_reference": {
+    "status": "not_claimed",
+    "note": "This is a Layer 2-only memorial declaration. No Layer 1 timestamp or proof is asserted."
+  },
+  "message": "Feliz Año Nuevo de parte de LAEV. En memoria de Satoshi Nakamoto y del legado que se construye."
+}
