@@ -27,5 +27,8 @@
 | MOPT | Alineamientos viales | alineamientos@mopt.go.cr | Consultar central |
 | SETENA | Secretaría General | secretariageneral@setena.go.cr | 2234-3420 |
 | RECOPE | Integridad de Ductos | integridaddeductos@recope.go.cr | 2550-3580 / 2550-3107 |
+| Registro Nacional — Inmobiliario | Dirección / consultas | secretariaregistroinmobiliario@rnp.go.cr | 2202-0903 / 2202-0737 |
+| Registro Nacional — Centro de Contactos | Trámites y servicios | No publicado en directorio consultado | 2202-0777 / 2202-0888 / 2202-0999 / 2202-0902 |
+| Registro Nacional — Catastro | Coordinación Departamento Catastral | No publicado en directorio consultado | 2202-0947 |
 
 Los contactos de ASADAS individuales no se publican aquí porque falta confirmar qué asociación atiende la finca y validar sus datos vigentes. La cobertura y capacidad de agua y electricidad deben confirmarse por escrito para el inmueble.

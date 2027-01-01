@@ -8,6 +8,9 @@
 - INVU: 4037-6300.
 - SETENA: 2234-3420.
 - RECOPE — Integridad de Ductos: 2550-3580 / 2550-3107.
+- Registro Nacional — Centro de Contactos: 2202-0777 / 2202-0888 / 2202-0999 / 2202-0902.
+- Registro Nacional — Registro Inmobiliario: 2202-0903 / 2202-0737.
+- Registro Nacional — Departamento Catastral: 2202-0947.
 
 El directorio oficial del ICE lista una agencia en Atenas, 200 m norte de los Tribunales de Justicia, con servicios de electricidad y telecomunicaciones y correo icelec@ice.go.cr; no publica un teléfono directo en la ficha consultada:
 https://www.grupoice.com/wps/portal/ICE/contactenos/agenciasytiendas/

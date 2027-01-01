@@ -14,6 +14,9 @@ Consultadas el **31/12/2026**. Verificar vigencia nuevamente antes de iniciar tr
 | Bomberos — Planos | https://www.bomberos.go.cr/planos/ | Revisión APC de seguridad humana e incendios |
 | Bomberos — Asesoría técnica | https://www.bomberos.go.cr/asesoria-tecnica/ | Consultas técnicas |
 | AyA — Disponibilidad | https://www.aya.go.cr/servicioCliente/FormulariosdeServicio/Formulario%20GNU-41-01-F1%20Solicitud%20de%20constancia%20de%20disponibilidad%20de%20servicios.pdf | Constancia de disponibilidad |
+| AyA — Informe de ASADAS en Atenas (2019) | https://www.aya.go.cr/transparenciaInst/informesFinGestion/INFORME%20DE%20FIN%20DE%20GESTI%C3%93N%20-%20MANUEL%20ARRIETA%20GARRO.pdf | Identificación histórica de operadores comunales |
+| AyA / Presidencia — Acueducto Atenas | https://presidencia.gobiernocarlosalvarado.cr/comunicados/2019/01/16-mil-vecinos-de-atenas-disfrutan-de-moderno-acueducto/ | Comunidades beneficiadas por mejoras del acueducto |
+| ICE — Agencias y tiendas | https://www.grupoice.com/wps/portal/ICE/contactenos/agenciasytiendas/ | Agencia local de Atenas |
 | ICE — Disponibilidad eléctrica | https://agenciaelectricidad.cn.ice.go.cr/public/servicios/disponibilidadElectrica | Solicitud de disponibilidad |
 | INVU — Plataforma de visados | https://www.invu.go.cr/ | Alineamientos y visados que correspondan |
 | MOPT — Alineamiento vial | https://www.mopt.go.cr/servicios/alineamiento-vial | Carreteras nacionales |
@@ -21,6 +24,7 @@ Consultadas el **31/12/2026**. Verificar vigencia nuevamente antes de iniciar tr
 | RECOPE — Alineamiento de poliducto | https://www.recope.go.cr/ | Servidumbres y ductos, si existen |
 | CNE — Mapas de amenazas | https://www.cne.go.cr/reduccion_riesgo/mapas_amenzas/ | Diagnóstico preliminar de amenazas |
 | SNIT / IGN | https://www.snitcr.go.cr/ | Información geoespacial oficial |
+| Registro Nacional — Directorio | https://registronacional.go.cr/sedesycontactos/ | Contactos Registro Inmobiliario y Catastro |
 | Registro Nacional | https://www.rnpdigital.com/ | Certificaciones registrales y catastro |
 
 Los enlaces se registran como punto de entrada institucional. Para cada gestión debe conservarse el formulario específico, la versión vigente y la constancia emitida.
