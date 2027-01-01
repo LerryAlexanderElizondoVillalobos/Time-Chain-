@@ -1,0 +1,12 @@
+# Teléfonos institucionales
+
+- Municipalidad de Atenas: 2446-5040 (Ingeniería ext. 1011; Control Fiscal y Urbano ext. 1058; Gestión Ambiental ext. 1026).
+- Ministerio de Salud — DARS Atenas: 4003-6560.
+- CFIA: 2103-2200; APC 2103-2244.
+- Bomberos: central 2547-3700; Unidad de Ingeniería 2547-3737; Estación Atenas 2446-5066 / 2211-2522.
+- AyA: 800-7376783.
+- INVU: 4037-6300.
+- SETENA: 2234-3420.
+- RECOPE — Integridad de Ductos: 2550-3580 / 2550-3107.
+
+**Advertencia:** extensiones y horarios pueden cambiar; confirmar en el directorio oficial.
