@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "chain": {
+    "chain_id": "MAIN_LAYER_2",
+    "protocol_version": "1.0.0"
+  },
+  "block": {
+    "block_id": "ML2-000000000249",
+    "block_number": 249,
+    "window_started_at_utc": "2027-01-02T00:24:56Z",
+    "inclusion_cutoff_utc": "2027-01-02T00:29:56Z",
+    "closed_at_utc": "2027-01-02T00:29:56Z",
+    "created_at_utc": "2027-01-02T00:29:56Z"
+  },
+  "previous_block_hash": "434dd5fa62c9165a00794588fd2afcde752943ec712b0c4dbdd21eb21912aff7",
+  "layer_1_head_reference": {
+    "block_id": "TC-000000000626-bbb6b19ebb66",
+    "block_hash": "d7759066b9694dfde8b69d321a9876178bba3da4b20a403e8031c2a6bbfd5a0a",
+    "created_at_utc": "2027-01-02T00:29:54.255221Z",
+    "note": "Latest Layer 1 head observed at finalization; this reference is not a cryptographic proof verification."
+  },
+  "events": [],
+  "event_count": 0,
+  "events_merkle_root": null,
+  "hash_algorithm": "SHA-256",
+  "canonicalization": "JSON sorted keys, compact UTF-8",
+  "block_hash": "e44f3226586dfe6405cbe54589f46cc2f19145388ff9ffdd0568a37b9f0f0a14"
+}
